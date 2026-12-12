@@ -19,7 +19,7 @@ local DEFAULTS = {
     debug = false,
     size = 44,
     duration = 1.4,
-    bgAlpha = 0.45, -- background opacity: 0 = fully transparent, 1 = solid
+    bgAlpha = 0.15, -- background opacity: 0 = fully transparent, 1 = solid
     bgR = 0,
     bgG = 0,
     bgB = 0,
@@ -577,7 +577,10 @@ UpdateMinimapButton = function()
         return
     end
     if not minimapButton then
-        local button = CreateFrame("Button", nil, Minimap)
+        -- Named frame: minimap-button collectors (Pig, MBB, ...) find
+        -- buttons by name; unnamed buttons are invisible to them.
+        local button = CreateFrame("Button",
+            "RangeFacingAlertMinimapButton", Minimap)
         button:SetSize(31, 31)
         button:SetFrameStrata("MEDIUM")
         button:SetFrameLevel(8)
@@ -637,6 +640,9 @@ UpdateMinimapButton = function()
             PositionMinimapButton()
         end)
         minimapButton = button
+        -- No LibDBIcon registration: collectors (Pig etc.) already
+        -- collect this named button; registering would create a
+        -- second duplicate button in their panel.
     end
     PositionMinimapButton()
     minimapButton:Show()

@@ -365,7 +365,10 @@ UpdateMinimapButton = function()
         return
     end
     if not minimapButton then
-        local button = CreateFrame("Button", nil, Minimap)
+        -- Named frame: minimap-button collectors (Pig, MBB, ...) find
+        -- buttons by name; unnamed buttons are invisible to them.
+        local button = CreateFrame("Button",
+            "TankAggroDisplayMinimapButton", Minimap)
         button:SetSize(31, 31)
         button:SetFrameStrata("MEDIUM")
         button:SetFrameLevel(8)
@@ -425,6 +428,9 @@ UpdateMinimapButton = function()
             PositionMinimapButton()
         end)
         minimapButton = button
+        -- No LibDBIcon registration: collectors (Pig etc.) already
+        -- collect this named button; registering would create a
+        -- second duplicate button in their panel.
     end
     PositionMinimapButton()
     minimapButton:Show()

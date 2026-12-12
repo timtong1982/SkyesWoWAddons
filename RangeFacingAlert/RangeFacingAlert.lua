@@ -224,6 +224,11 @@ end
 function events:PLAYER_LOGIN()
     RegisterSettings()
     print(PREFIX .. T("messages.loaded"))
+    local locale = GetLocale and GetLocale() or ""
+    if (locale == "zhCN" or locale == "zhTW")
+        and not HasLanguagePack() and db.language ~= "en" then
+        print(PREFIX .. T("messages.langPackMissing"))
+    end
 end
 
 function events:UI_ERROR_MESSAGE(messageType, message)

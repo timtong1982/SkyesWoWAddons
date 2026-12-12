@@ -221,6 +221,11 @@ driver:SetScript("OnEvent", function(_, event, arg1)
         -- translations first and labels come out localized.
     elseif event == "PLAYER_LOGIN" then
         if RegisterSettings then pcall(RegisterSettings) end
+        local locale = GetLocale and GetLocale() or ""
+        if (locale == "zhCN" or locale == "zhTW")
+            and not HasLanguagePack() and db.language ~= "en" then
+            print(PREFIX .. T("messages.langPackMissing"))
+        end
     elseif event == "NAME_PLATE_UNIT_ADDED" then
         local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit(arg1)
         if plate then

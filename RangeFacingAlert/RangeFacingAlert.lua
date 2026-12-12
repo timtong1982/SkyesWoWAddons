@@ -640,20 +640,9 @@ UpdateMinimapButton = function()
             PositionMinimapButton()
         end)
         minimapButton = button
-        -- Optional LibDBIcon registration for button collectors;
-        -- no hard dependency if the library is absent.
-        local libDBIcon = LibStub and LibStub("LibDBIcon-1.0", true)
-        if libDBIcon and not libDBIcon:IsRegistered("RangeFacingAlert") then
-            libDBIcon:Register("RangeFacingAlert", {
-                type = "launcher",
-                icon = "Interface\\AddOns\\RangeFacingAlert\\icon",
-                OnClick = function() OpenSettings() end,
-                OnTooltipShow = function(tooltip)
-                    tooltip:SetText(T("settings.title"))
-                    tooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)
-                end,
-            }, db)
-        end
+        -- No LibDBIcon registration: collectors (Pig etc.) already
+        -- collect this named button; registering would create a
+        -- second duplicate button in their panel.
     end
     PositionMinimapButton()
     minimapButton:Show()

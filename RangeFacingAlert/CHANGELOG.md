@@ -3,8 +3,7 @@
 ## 0.6.0 — 2026-12-12
 
 - Minimap button is now a **named frame**
-  (`RangeFacingAlertMinimapButton`) and registers with LibDBIcon
-  when present, so button collectors (Pig, MinimapButtonBag, ...)
+  (`RangeFacingAlertMinimapButton`) so button collectors (Pig, MinimapButtonBag, ...)
   can find it and show it in their panel.
 - Warning background **default opacity is now 15%** (was 45%).
   Existing saved settings are unchanged; use `/rfa bg 15` or the

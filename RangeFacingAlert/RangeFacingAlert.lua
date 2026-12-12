@@ -6,7 +6,8 @@ local addonName, ns = ...
 -- global-string constants (so it works in any client language), plus a
 -- substring fallback, and turn the small red error text into a big warning.
 -- No combat log, no range polling, no protected calls.
--- English base; other languages come from a language-pack addon.
+-- English, Simplified Chinese (zhCN) and Traditional Chinese
+-- (zhTW, Taiwan) are bundled; UI follows the client locale.
 -- See docs/localization.md in the repository.
 
 local PREFIX = "|cffd4a85a[RFA]|r "
@@ -18,11 +19,13 @@ local DEFAULTS = {
     debug = false,
     size = 44,
     duration = 1.4,
-    language = "auto", -- auto | en | zh
+    language = "auto", -- auto | en | zhCN | zhTW
     showRange = true,
     showFacing = true,
     showClose = true,
     showBehind = true,
+    showMinimapButton = true,
+    minimapAngle = 200,
     point = "CENTER",
     relPoint = "CENTER",
     x = 0,
@@ -30,27 +33,40 @@ local DEFAULTS = {
 }
 
 local db
+local UpdateMinimapButton -- forward declaration; defined below
 local RegisterSettings -- forward declaration; defined with the settings panel below
 
--- Localization: English is the base (Locales/en-US.lua, generated from
--- locales/en-US.json). Other languages ship in a separate language-pack
--- addon (e.g. SkyesWoWAddons_zhCN) which injects translated strings into
--- ns.LocaleStrings after this addon loads; we expose that table as a
--- global registry for the pack. Missing keys fall back to English.
-ns.LocaleStrings = {}
-_G["RangeFacingAlert_Locale"] = ns.LocaleStrings
+-- Localization: all supported locales are bundled in this addon
+-- (Locales/en-US.lua, zh-CN.lua, zh-TW.lua, generated from
+-- locales/*.json; no separate language-pack addon). "auto" follows the
+-- client locale: zhCN -> Simplified, zhTW -> Traditional (Taiwan),
+-- anything else -> English. Missing keys fall back to English.
+ns.Locales = ns.Locales or {}
+
+local function ResolveLocale()
+    local pref = db and db.language or "auto"
+    if pref == "zh" then pref = "zhCN" end -- legacy saved value
+    if pref == "en" then return "enUS" end
+    if pref == "zhCN" or pref == "zhTW" then return pref end
+    local client = GetLocale and GetLocale() or ""
+    if client == "zhCN" or client == "zhTW" then return client end
+    return "enUS"
+end
 
 local function T(key)
-    if db and db.language == "en" then
-        return (ns.EnStrings and ns.EnStrings[key]) or key
-    end
-    return ns.LocaleStrings[key]
+    local strings = ns.Locales[ResolveLocale()]
+    return (strings and strings[key])
         or (ns.EnStrings and ns.EnStrings[key])
         or key
 end
 
-local function HasLanguagePack()
-    return next(ns.LocaleStrings) ~= nil
+-- Slash-command input is lowercased before it reaches us; normalize
+-- back to the canonical saved values. Legacy "zh" means zhCN.
+local function NormalizeLanguage(arg)
+    if arg == "auto" or arg == "en" then return arg end
+    if arg == "zh" or arg == "zhcn" then return "zhCN" end
+    if arg == "zhtw" then return "zhTW" end
+    return nil
 end
 
 local WARNINGS = {
@@ -83,8 +99,8 @@ AddExact("SPELL_FAILED_UNIT_NOT_BEHIND", "behind") -- Target needs to be behind 
 
 -- Substring fallback, in case Forever uses a string we did not list.
 -- Patterns for every locale ship in core (Locales/detection.lua,
--- generated from locales/*.json) so detection works on any client,
--- with or without a language pack. Checked in order: close first so
+-- generated from locales/*.json) so detection works on any client.
+-- Checked in order: close first so
 -- "too close" never reads as range.
 local FALLBACK_ORDER = { "close", "facing", "behind", "range" }
 
@@ -212,23 +228,20 @@ function events:ADDON_LOADED(loaded)
     for key, value in pairs(DEFAULTS) do
         if db[key] == nil then db[key] = value end
     end
+    if db.language == "zh" then db.language = "zhCN" end -- legacy value
     ns.db = db
     ApplyPosition()
     ApplyFont()
-    -- Settings registration waits for PLAYER_LOGIN so a language pack
-    -- (loaded after us via OptionalDeps) can inject translations first
-    -- and the panel labels come out localized.
+    -- Settings registration waits for PLAYER_LOGIN so SavedVariables
+    -- (including the language override) are settled before labels
+    -- are created.
     self:UnregisterEvent("ADDON_LOADED")
 end
 
 function events:PLAYER_LOGIN()
     RegisterSettings()
+    UpdateMinimapButton()
     print(PREFIX .. T("messages.loaded"))
-    local locale = GetLocale and GetLocale() or ""
-    if (locale == "zhCN" or locale == "zhTW")
-        and not HasLanguagePack() and db.language ~= "en" then
-        print(PREFIX .. T("messages.langPackMissing"))
-    end
 end
 
 function events:UI_ERROR_MESSAGE(messageType, message)
@@ -301,13 +314,16 @@ local function RegisterSettingsInternal()
         T("settings.title"))
     settingsCategory = category
 
-    local function Checkbox(key)
+    local function Checkbox(key, onChanged)
         local setting = Settings.RegisterAddOnSetting(category,
             "RangeFacingAlert_" .. key, key, db,
             Settings.VarType.Boolean, T("settings." .. key .. ".label"),
             DEFAULTS[key])
         Settings.CreateCheckbox(category, setting,
             T("settings." .. key .. ".tooltip"))
+        if onChanged and setting.SetValueChangedCallback then
+            setting:SetValueChangedCallback(onChanged)
+        end
         return setting
     end
 
@@ -340,6 +356,7 @@ local function RegisterSettingsInternal()
     Slider("size", 24, 72, 2, "%d", function() ApplyFont() end)
     Slider("duration", 0.6, 3.0, 0.1, "%.1f")
 
+    Checkbox("showMinimapButton", function() UpdateMinimapButton() end)
     Checkbox("debug")
 
     Settings.RegisterAddOnCategory(category)
@@ -382,6 +399,97 @@ function RangeFacingAlert_OnAddonCompartmentLeave()
     GameTooltip:Hide()
 end
 
+-- Minimap button ---------------------------------------------------------------
+-- Belt-and-suspenders quick access: the TOC addon-compartment entry is
+-- kept, but Forever's compartment may not surface it, so we also draw
+-- our own button on the minimap edge (no external libs). Left-click
+-- opens settings; drag along the edge to reposition (angle saved).
+local minimapButton
+local minimapDragging = false
+local minimapDragMoved = false
+
+local function PositionMinimapButton()
+    if not minimapButton or not Minimap then return end
+    local angle = math.rad(db.minimapAngle or 200)
+    local radius = (Minimap:GetWidth() / 2) + 10
+    minimapButton:ClearAllPoints()
+    minimapButton:SetPoint("CENTER", Minimap, "CENTER",
+        math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+UpdateMinimapButton = function()
+    if not Minimap or not db then return end
+    if db.showMinimapButton == false then
+        if minimapButton then minimapButton:Hide() end
+        return
+    end
+    if not minimapButton then
+        local button = CreateFrame("Button", nil, Minimap)
+        button:SetSize(31, 31)
+        button:SetFrameStrata("MEDIUM")
+        button:SetFrameLevel(8)
+        button:RegisterForClicks("LeftButtonUp")
+        button:RegisterForDrag("LeftButton")
+
+        local icon = button:CreateTexture(nil, "ARTWORK")
+        icon:SetPoint("TOPLEFT", 2, -2)
+        icon:SetPoint("BOTTOMRIGHT", -2, 2)
+        icon:SetTexture("Interface\\AddOns\\RangeFacingAlert\\icon")
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        -- Classic gold tracking ring over the icon.
+        local border = button:CreateTexture(nil, "OVERLAY")
+        border:SetSize(52, 52)
+        border:SetPoint("TOPLEFT", 0, 0)
+        border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+        local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+        highlight:SetAllPoints(button)
+        highlight:SetTexture(
+            "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+        highlight:SetBlendMode("ADD")
+
+        button:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+            GameTooltip:SetText(T("settings.title"))
+            GameTooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        button:SetScript("OnClick", function()
+            if minimapDragMoved then
+                minimapDragMoved = false
+                return -- that was a drag, not a click
+            end
+            OpenSettings()
+        end)
+        button:SetScript("OnDragStart", function()
+            minimapDragging = true
+            minimapDragMoved = false
+        end)
+        button:SetScript("OnDragStop", function()
+            minimapDragging = false
+        end)
+        button:SetScript("OnUpdate", function()
+            if not minimapDragging then return end
+            local scale = UIParent:GetEffectiveScale()
+            local cursorX, cursorY = GetCursorPosition()
+            cursorX, cursorY = cursorX / scale, cursorY / scale
+            local centerX, centerY = Minimap:GetCenter()
+            if not centerX then return end
+            local dx, dy = cursorX - centerX, cursorY - centerY
+            if dx == 0 and dy == 0 then return end
+            db.minimapAngle = math.deg(math.atan2(dy, dx))
+            minimapDragMoved = true
+            PositionMinimapButton()
+        end)
+        minimapButton = button
+    end
+    PositionMinimapButton()
+    minimapButton:Show()
+end
+
+
 -- Slash commands ---------------------------------------------------------------
 
 function PrintHelp()
@@ -391,7 +499,10 @@ function PrintHelp()
     print(PREFIX .. T("commands.title"))
     print("  /rfa                            - " .. T("commands.openSettings"))
     print("  /rfa test [range|facing|close]  - " .. T("commands.test"))
-    print("  /rfa lang auto|en|zh            - " .. T("commands.lang"))
+    print("  /rfa lang auto|en|zhCN|zhTW     - " .. T("commands.lang"))
+    print("  /rfa minimap                    - "
+        .. string.format(T("commands.minimap"),
+            state(db.showMinimapButton)))
     print("  /rfa combat                     - "
         .. string.format(T("commands.combat"), state(db.onlyInCombat)))
     print("  /rfa unlock | lock              - " .. T("commands.unlock"))
@@ -414,15 +525,18 @@ SlashCmdList["RANGEFACINGALERT"] = function(input)
     elseif cmd == "help" then
         PrintHelp()
     elseif cmd == "lang" then
-        if arg == "auto" or arg == "en" or arg == "zh" then
-            db.language = arg
-            if arg == "zh" and not HasLanguagePack() then
-                print(PREFIX .. T("messages.langPackMissing"))
-            end
+        local lang = NormalizeLanguage(arg)
+        if lang then
+            db.language = lang
             ShowWarning("range")
         else
             print(PREFIX .. T("messages.langUsage"))
         end
+    elseif cmd == "minimap" then
+        db.showMinimapButton = not db.showMinimapButton
+        UpdateMinimapButton()
+        print(PREFIX .. string.format(T("messages.minimap"),
+            T(db.showMinimapButton and "common.on" or "common.off")))
     elseif cmd == "test" then
         ShowWarning(WARNINGS[arg] and arg or "range")
     elseif cmd == "unlock" then

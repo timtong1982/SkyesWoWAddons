@@ -5,8 +5,8 @@ local addonName, ns = ...
 -- Substring fallbacks for UI error text, all locales.
 -- Checked in order: close, facing, behind, range.
 ns.DetectionPatterns = {
-    close = { "too close", "目标太近", "距离太近", "太近了" },
-    facing = { "facing the wrong way", "in front of you", "must be in front", "面朝错误", "方向不对", "必须在你面前", "在你面前", "背对" },
-    behind = { "behind your target", "behind you", "目标背后", "在你背后" },
-    range = { "out of range", "too far away", "not in range", "超出范围", "超出射程", "距离太远", "不在射程", "射程之外", "太远了" },
+    close = { "too close", "目标太近", "距离太近", "太近了", "目標太近", "距離太近" },
+    facing = { "facing the wrong way", "in front of you", "must be in front", "面朝错误", "方向不对", "必须在你面前", "在你面前", "背对", "面向錯誤", "錯誤的方向", "方向不對", "必須在你面前", "背對" },
+    behind = { "behind your target", "behind you", "目标背后", "在你背后", "目標背後", "目標的背後", "在你背後", "在你的背後" },
+    range = { "out of range", "too far away", "not in range", "超出范围", "超出射程", "距离太远", "不在射程", "射程之外", "太远了", "超出範圍", "距離太遠", "不在範圍內", "太遠了" },
 }

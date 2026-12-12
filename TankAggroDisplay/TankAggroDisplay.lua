@@ -11,7 +11,8 @@
 -- Forever/Mainline and are never read here; the status code is guarded
 -- with issecretvalue() before any comparison, and a secret status
 -- simply hides the indicator instead of erroring.
--- English base; other languages come from a language-pack addon.
+-- English, Simplified Chinese (zhCN) and Traditional Chinese
+-- (zhTW, Taiwan) are bundled; UI follows the client locale.
 -- See docs/localization.md in the repository.
 -- As a cross-check, the enemy's target (unit.."target") is compared
 -- with the player when that answer is readable.
@@ -27,31 +28,46 @@ local defaults = {
     showSecure = true,    -- green "secure" state; off = only warn
     showBorder = true,    -- colored border around the health bar
     iconSize = 20,
-    language = "auto",    -- auto | en | zh
+    showMinimapButton = true,
+    minimapAngle = 160,
+    language = "auto",    -- auto | en | zhCN | zhTW
 }
 
 local db
+local UpdateMinimapButton -- forward declaration; defined below
 local plates = {} -- unit -> overlay frame
 
--- Localization: English is the base (Locales/en-US.lua, generated from
--- locales/en-US.json). Other languages ship in a separate language-pack
--- addon (e.g. SkyesWoWAddons_zhCN) which injects translated strings into
--- ns.LocaleStrings after this addon loads; we expose that table as a
--- global registry for the pack. Missing keys fall back to English.
-ns.LocaleStrings = {}
-_G["TankAggroDisplay_Locale"] = ns.LocaleStrings
+-- Localization: all supported locales are bundled in this addon
+-- (Locales/en-US.lua, zh-CN.lua, zh-TW.lua, generated from
+-- locales/*.json; no separate language-pack addon). "auto" follows the
+-- client locale: zhCN -> Simplified, zhTW -> Traditional (Taiwan),
+-- anything else -> English. Missing keys fall back to English.
+ns.Locales = ns.Locales or {}
+
+local function ResolveLocale()
+    local pref = db and db.language or "auto"
+    if pref == "zh" then pref = "zhCN" end -- legacy saved value
+    if pref == "en" then return "enUS" end
+    if pref == "zhCN" or pref == "zhTW" then return pref end
+    local client = GetLocale and GetLocale() or ""
+    if client == "zhCN" or client == "zhTW" then return client end
+    return "enUS"
+end
 
 local function T(key)
-    if db and db.language == "en" then
-        return (ns.EnStrings and ns.EnStrings[key]) or key
-    end
-    return ns.LocaleStrings[key]
+    local strings = ns.Locales[ResolveLocale()]
+    return (strings and strings[key])
         or (ns.EnStrings and ns.EnStrings[key])
         or key
 end
 
-local function HasLanguagePack()
-    return next(ns.LocaleStrings) ~= nil
+-- Slash-command input is lowercased before it reaches us; normalize
+-- back to the canonical saved values. Legacy "zh" means zhCN.
+local function NormalizeLanguage(arg)
+    if arg == "auto" or arg == "en" then return arg end
+    if arg == "zh" or arg == "zhcn" then return "zhCN" end
+    if arg == "zhtw" then return "zhTW" end
+    return nil
 end
 
 -- Readable check: never compare a secret value.
@@ -216,16 +232,13 @@ driver:SetScript("OnEvent", function(_, event, arg1)
             db.onlyInGroup = false
             db._v = 2
         end
-        -- Settings registration waits for PLAYER_LOGIN so a language
-        -- pack (loaded after us via OptionalDeps) can inject
-        -- translations first and labels come out localized.
+        if db.language == "zh" then db.language = "zhCN" end -- legacy
+        -- Settings registration waits for PLAYER_LOGIN so
+        -- SavedVariables (including the language override) are
+        -- settled before labels are created.
     elseif event == "PLAYER_LOGIN" then
         if RegisterSettings then pcall(RegisterSettings) end
-        local locale = GetLocale and GetLocale() or ""
-        if (locale == "zhCN" or locale == "zhTW")
-            and not HasLanguagePack() and db.language ~= "en" then
-            print(PREFIX .. T("messages.langPackMissing"))
-        end
+        UpdateMinimapButton()
     elseif event == "NAME_PLATE_UNIT_ADDED" then
         local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit(arg1)
         if plate then
@@ -275,7 +288,13 @@ RegisterSettings = function()
             defaults[key])
         Settings.CreateCheckbox(category, setting,
             T("settings." .. key .. ".tooltip"))
-        setting:SetValueChangedCallback(function() UpdateAll() end)
+        setting:SetValueChangedCallback(function()
+            if key == "showMinimapButton" then
+                UpdateMinimapButton()
+            else
+                UpdateAll()
+            end
+        end)
     end
 
     Checkbox("enabled")
@@ -283,6 +302,7 @@ RegisterSettings = function()
     Checkbox("onlyInGroup")
     Checkbox("showSecure")
     Checkbox("showBorder")
+    Checkbox("showMinimapButton")
 
     local sizeSetting = Settings.RegisterAddOnSetting(
         category, "TankAggroDisplay_iconSize", "iconSize", db,
@@ -319,6 +339,97 @@ end
 function TankAggroDisplay_OnAddonCompartmentLeave()
     GameTooltip:Hide()
 end
+
+-- Minimap button ---------------------------------------------------------------
+-- Belt-and-suspenders quick access: the TOC addon-compartment entry is
+-- kept, but Forever's compartment may not surface it, so we also draw
+-- our own button on the minimap edge (no external libs). Left-click
+-- opens settings; drag along the edge to reposition (angle saved).
+local minimapButton
+local minimapDragging = false
+local minimapDragMoved = false
+
+local function PositionMinimapButton()
+    if not minimapButton or not Minimap then return end
+    local angle = math.rad(db.minimapAngle or 160)
+    local radius = (Minimap:GetWidth() / 2) + 10
+    minimapButton:ClearAllPoints()
+    minimapButton:SetPoint("CENTER", Minimap, "CENTER",
+        math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+UpdateMinimapButton = function()
+    if not Minimap or not db then return end
+    if db.showMinimapButton == false then
+        if minimapButton then minimapButton:Hide() end
+        return
+    end
+    if not minimapButton then
+        local button = CreateFrame("Button", nil, Minimap)
+        button:SetSize(31, 31)
+        button:SetFrameStrata("MEDIUM")
+        button:SetFrameLevel(8)
+        button:RegisterForClicks("LeftButtonUp")
+        button:RegisterForDrag("LeftButton")
+
+        local icon = button:CreateTexture(nil, "ARTWORK")
+        icon:SetPoint("TOPLEFT", 2, -2)
+        icon:SetPoint("BOTTOMRIGHT", -2, 2)
+        icon:SetTexture("Interface\\AddOns\\TankAggroDisplay\\icon")
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        -- Classic gold tracking ring over the icon.
+        local border = button:CreateTexture(nil, "OVERLAY")
+        border:SetSize(52, 52)
+        border:SetPoint("TOPLEFT", 0, 0)
+        border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+        local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+        highlight:SetAllPoints(button)
+        highlight:SetTexture(
+            "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+        highlight:SetBlendMode("ADD")
+
+        button:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+            GameTooltip:SetText(T("settings.title"))
+            GameTooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        button:SetScript("OnClick", function()
+            if minimapDragMoved then
+                minimapDragMoved = false
+                return -- that was a drag, not a click
+            end
+            OpenSettings()
+        end)
+        button:SetScript("OnDragStart", function()
+            minimapDragging = true
+            minimapDragMoved = false
+        end)
+        button:SetScript("OnDragStop", function()
+            minimapDragging = false
+        end)
+        button:SetScript("OnUpdate", function()
+            if not minimapDragging then return end
+            local scale = UIParent:GetEffectiveScale()
+            local cursorX, cursorY = GetCursorPosition()
+            cursorX, cursorY = cursorX / scale, cursorY / scale
+            local centerX, centerY = Minimap:GetCenter()
+            if not centerX then return end
+            local dx, dy = cursorX - centerX, cursorY - centerY
+            if dx == 0 and dy == 0 then return end
+            db.minimapAngle = math.deg(math.atan2(dy, dx))
+            minimapDragMoved = true
+            PositionMinimapButton()
+        end)
+        minimapButton = button
+    end
+    PositionMinimapButton()
+    minimapButton:Show()
+end
+
 
 -- /tad debug: why is nothing showing? Prints every gate and whether
 -- the threat answers are readable or secret (never prints secrets).
@@ -360,7 +471,8 @@ local function PrintHelp()
     print("  /tad group          - " .. T("commands.group")
         .. " (" .. state(db.onlyInGroup) .. ")")
     print("  /tad debug          - " .. T("commands.debug"))
-    print("  /tad lang auto|en|zh")
+    print("  /tad minimap        - " .. T("commands.minimap"))
+    print("  /tad lang auto|en|zhCN|zhTW")
     print("  /tad reset")
 end
 
@@ -389,13 +501,20 @@ SlashCmdList["TANKAGGRODISPLAY"] = function(msg)
         db.onlyInGroup = not db.onlyInGroup; UpdateAll()
         print(PREFIX .. string.format(T("messages.onlyInGroup"),
             T(db.onlyInGroup and "common.on" or "common.off")))
+    elseif cmd == "minimap" then
+        db.showMinimapButton = not db.showMinimapButton
+        UpdateMinimapButton()
+        print(PREFIX .. string.format(T("messages.minimap"),
+            T(db.showMinimapButton and "common.on" or "common.off")))
     elseif cmd == "debug" then
         PrintDebug()
-    elseif cmd == "lang" and (rest == "auto" or rest == "en" or rest == "zh") then
-        db.language = rest
-        print(PREFIX .. string.format(T("messages.language"), rest))
-        if rest == "zh" and not HasLanguagePack() then
-            print(PREFIX .. T("messages.langPackMissing"))
+    elseif cmd == "lang" then
+        local lang = NormalizeLanguage(rest)
+        if lang then
+            db.language = lang
+            print(PREFIX .. string.format(T("messages.language"), lang))
+        else
+            print(PREFIX .. T("messages.langUsage"))
         end
     elseif cmd == "reset" then
         for k, v in pairs(defaults) do db[k] = v end

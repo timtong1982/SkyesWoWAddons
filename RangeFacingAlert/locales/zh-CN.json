@@ -31,7 +31,9 @@
       "duration.label": "显示时长（秒）",
       "duration.tooltip": "警告停留时间。",
       "debug.label": "调试：打印错误信息",
-      "debug.tooltip": "把每条界面错误信息打印到聊天框。如果某次失败没有触发警告，打开它并把那一行发给作者。"
+      "debug.tooltip": "把每条界面错误信息打印到聊天框。如果某次失败没有触发警告，打开它并把那一行发给作者。",
+      "showMinimapButton.label": "显示小地图按钮",
+      "showMinimapButton.tooltip": "小地图边缘的按钮：点击打开设置，拖动可移动。插件收纳菜单入口不受影响。"
     },
     "warnings": {
       "range": "距离太远 - 靠近目标",
@@ -54,9 +56,9 @@
       "debugOn": "调试已开启 - 每条界面错误都会打印到聊天框。",
       "debugOff": "调试已关闭。",
       "reset": "已重置为默认设置。",
-      "langUsage": "用法：/rfa lang auto|en|zh",
-      "langPackMissing": "未安装中文语言包（SkyesWoWAddons_zhCN），继续使用英文。",
-      "settingsFailed": "设置面板加载失败：%s"
+      "langUsage": "用法：/rfa lang auto|en|zhCN|zhTW",
+      "settingsFailed": "设置面板加载失败：%s",
+      "minimap": "小地图按钮：%s。"
     },
     "commands": {
       "title": "命令：",
@@ -69,7 +71,8 @@
       "sound": "切换音效（当前 %s）",
       "onOff": "启用/禁用（当前 %s）",
       "debug": "把每条错误信息打印到聊天框（当前 %s）",
-      "reset": "恢复默认设置"
+      "reset": "恢复默认设置",
+      "minimap": "切换小地图按钮（当前 %s）"
     }
   },
   "detection": {

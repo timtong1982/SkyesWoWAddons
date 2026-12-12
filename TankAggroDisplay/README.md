@@ -5,8 +5,9 @@ you — the question every tank asks mid-pull and can't answer from the
 health bars alone.
 
 Part of [Skye's WoW Addons](../README.md) for **World of Warcraft:
-Forever** (Interface 16001). English base; Chinese via the
-[SkyesWoWAddons_zhCN](../locales/zhCN/) language pack.
+Forever** (Interface 16001). English, Simplified Chinese (zhCN) and
+Traditional Chinese (zhTW, Taiwan) are bundled — the UI follows your
+client locale automatically, nothing extra to install.
 
 ## Purpose
 
@@ -32,26 +33,26 @@ around it.
    character screen.
 3. Turn enemy nameplates on: Options → Interface → Nameplates, or
    press **V**. No nameplates, nothing to draw on.
-4. Optional, for Chinese UI: also install
-   [SkyesWoWAddons_zhCN](../locales/zhCN/) the same
-   way. It applies automatically on zhCN/zhTW clients.
+4. That's it — English / zhCN / zhTW are bundled and follow your
+   client locale. Override with `/tad lang auto|en|zhCN|zhTW`.
 
 ## How to use
 
 Pull a pack in a group and read the colors: green is fine, yellow
 means build threat on that mob now, red means taunt or go get it.
 Settings live in the native panel — **Esc → Options → AddOns → Tank
-Aggro Display** — or click the shield icon in the minimap addon
-compartment, or type `/tad`.
+Aggro Display** — or click the shield minimap button (or the
+addon-compartment entry), or type `/tad`.
 
 | Setting | Default | Notes |
 |---|---|---|
 | Enabled | on | Master switch |
 | Only in combat | **on** | Only show while you are fighting |
-| Only in a group | **on** | Solo, everything targets you anyway; hide the indicator |
+| Only in a group | off | Solo, everything targets you anyway; on = hide the indicator when solo |
 | Show green when secure | on | Off = only yellow/red warnings |
 | Colored border | on | Border around the enemy health bar |
 | Icon size | 20 | Slider 12–40 |
+| Show minimap button | on | Click for settings, drag along the minimap edge to move |
 
 ### Slash commands
 
@@ -61,16 +62,18 @@ compartment, or type `/tad`.
 | `/tad on` / `/tad off` | Enable / disable |
 | `/tad combat` | Toggle only-in-combat |
 | `/tad group` | Toggle only-in-group |
-| `/tad lang auto\|en\|zh` | UI language (`en` forces English even with the pack; `zh` without the pack prints a note) |
+| `/tad minimap` | Toggle the minimap button |
+| `/tad lang auto\|en\|zhCN\|zhTW` | UI language (`auto` follows the client locale; legacy `zh` = zhCN) |
 | `/tad reset` | Back to defaults |
 | `/tad help` | List commands |
 
 ## Troubleshooting
 
-No indicators in a dungeon? Check, in order: enemy nameplates are on
-(V), you are in a group (only-in-group is on by default), you are in
-combat, and the addon is enabled on the character screen. Idle mobs
-that aren't in combat intentionally show nothing.
+No indicators? Check, in order: enemy nameplates are on (V), you are
+in combat (only-in-combat is on by default), and the addon is enabled
+on the character screen. Run `/tad debug` while targeting an enemy in
+combat for a full gate/threat readout. Idle mobs that aren't in combat
+intentionally show nothing.
 
 ## How it works
 
@@ -91,14 +94,15 @@ for you.
 
 Repo root is one level up; run tools from there.
 
-- **Strings:** edit `locales/en-US.json` / `locales/zh-CN.json`
+- **Strings:** edit `locales/en-US.json` / `zh-CN.json` / `zh-TW.json`
   (source of truth — see [locales/README.md](locales/README.md) and
   [docs/localization.md](../docs/localization.md)), then
   `python3 tools/build_locales.py`. Never edit generated
-  `Locales/*.lua`. UI translations ship in the language pack under
-  `locales/zhCN/`; this addon has no detection patterns.
+  `Locales/*.lua`. All locales' UI strings are bundled in the addon;
+  this addon has no detection patterns.
 - **Validate:** `python3 tools/validate.py` — locale parity,
-  generated-file freshness, TOC checks, no Chinese UI text in core.
+  generated-file freshness, TOC checks, no Chinese text in core code
+  or English strings.
   CI runs it (plus `luac5.1` syntax) on every PR.
 - **Icon:** `python3 tools/make_icons.py` renders `icon.png` /
   `icon.tga` from `icon.svg` (binaries are gitignored; zips carry the

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+- All supported locales are now **bundled in the addon**: English,
+  Simplified Chinese (zhCN) and Traditional Chinese (zhTW, Taiwan,
+  new). Settings and chat switch automatically with the client
+  locale — no separate install.
+- The **SkyesWoWAddons_zhCN** language-pack addon is retired; you can
+  delete its folder from `Interface\AddOns\`.
+- `/tad lang auto|en|zhCN|zhTW` override (legacy `zh` still works and
+  means zhCN).
+- Own **minimap button** (click for settings, drag to move, on by
+  default; toggle in settings or `/tad minimap`) in addition to the
+  addon-compartment entry, which may not surface on Forever.
+
 ## 0.2.1 — 2026-12-11
 
 - Only-in-group now defaults **off** (existing installs migrated):

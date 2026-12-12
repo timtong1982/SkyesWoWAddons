@@ -14,13 +14,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT.parent
-# Addon folder name -> repo-relative source directory. Language packs
-# live under locales/<clientLocale>/; the folder name (and zip name)
-# stays SkyesWoWAddons_<clientLocale> so in-game install is unchanged.
+# Addon folder name -> repo-relative source directory. All supported
+# locales (en, zhCN, zhTW) are bundled inside each core addon; there
+# is no separate language-pack addon/zip.
 ADDONS = {
     "RangeFacingAlert": "RangeFacingAlert",
     "TankAggroDisplay": "TankAggroDisplay",
-    "SkyesWoWAddons_zhCN": "locales/zhCN",
 }
 
 
@@ -43,8 +42,8 @@ def main():
             if p.is_file() and (
                 p.suffix in (".toc", ".lua")
                 or p.name == "icon.tga")
-            # Exclude the addon's own locales/ JSON source dir, but
-            # not language packs, which live under repo locales/<locale>/.
+            # Exclude the addon's own locales/ JSON source dir; the
+            # generated Locales/*.lua ship in the zip.
             and p.relative_to(addon_dir).parts[0] != "locales")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
             for p in files:

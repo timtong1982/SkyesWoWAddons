@@ -2,10 +2,12 @@
 -- Source: TankAggroDisplay/locales/en-US.json
 local addonName, ns = ...
 
-ns.EnStrings = {
+ns.Locales = ns.Locales or {}
+ns.Locales["enUS"] = {
     ["commands.combat"] = "toggle only-in-combat",
     ["commands.debug"] = "print diagnostics (settings, plates, target threat)",
     ["commands.group"] = "toggle only-in-group",
+    ["commands.minimap"] = "toggle minimap button",
     ["commands.onOff"] = "enable/disable",
     ["commands.openSettings"] = "open settings",
     ["commands.title"] = "commands:",
@@ -14,8 +16,9 @@ ns.EnStrings = {
     ["compartment.tooltip"] = "Green = on you. Yellow = close to losing. Red = not on you. Click for settings.",
     ["messages.disabled"] = "disabled.",
     ["messages.enabled"] = "enabled.",
-    ["messages.langPackMissing"] = "Chinese language pack not installed (SkyesWoWAddons_zhCN); staying in English.",
+    ["messages.langUsage"] = "usage: /tad lang auto|en|zhCN|zhTW",
     ["messages.language"] = "language = %s",
+    ["messages.minimap"] = "minimap button %s.",
     ["messages.onlyInCombat"] = "only in combat %s.",
     ["messages.onlyInGroup"] = "only in group %s.",
     ["messages.reset"] = "settings reset.",
@@ -30,7 +33,10 @@ ns.EnStrings = {
     ["settings.onlyInGroup.tooltip"] = "Solo, everything targets you anyway; hide the indicator.",
     ["settings.showBorder.label"] = "Colored border",
     ["settings.showBorder.tooltip"] = "Draw a colored border around the enemy health bar.",
+    ["settings.showMinimapButton.label"] = "Show minimap button",
+    ["settings.showMinimapButton.tooltip"] = "Button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way.",
     ["settings.showSecure.label"] = "Show green when secure",
     ["settings.showSecure.tooltip"] = "Green shield when the enemy is securely on you. Off = only yellow/red warnings.",
     ["settings.title"] = "Tank Aggro Display",
 }
+ns.EnStrings = ns.Locales["enUS"]

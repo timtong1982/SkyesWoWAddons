@@ -6,13 +6,15 @@ Checks:
      (missing keys and extra keys are both failures -- shipped locales
      are complete), placeholder (%s/%d) parity.
   2. Generated Lua is in sync with the JSON: rebuild in a temp copy of
-     the repo and diff Locales/*.lua (core + language packs).
-  3. No Chinese characters in core main .lua or Locales/en-US.lua
-     (Locales/detection.lua is exempt -- detection patterns stay in core).
+     the repo and diff each addon's Locales/*.lua (all bundled locales
+     + detection patterns).
+  3. No Chinese characters in core main .lua or Locales/en-US.lua.
+     Generated Locales/zh-CN.lua / zh-TW.lua and Locales/detection.lua
+     are exempt -- bundled translations live there, not in core code.
   4. Every file listed in each .toc exists; every .lua in an addon
      folder is listed in its .toc.
   5. TOC Interface == 16001 and Version present for every addon
-     (cores, language packs, dev probe).
+     (cores and dev probe).
   6. Lua syntax via luac/luac5.1 if available; skipped with a note
      otherwise (CI installs lua5.1).
   7. icon.svg exists for each released addon.
@@ -62,7 +64,7 @@ def core_addons():
 
 
 def addon_dirs():
-    """Every folder containing a .toc (cores, packs, dev probe)."""
+    """Every folder containing a .toc (cores and dev probe)."""
     return sorted({p.parent for p in ROOT.rglob("*.toc")
                    if "tools" not in p.parts})
 
@@ -162,8 +164,8 @@ def check_no_chinese_in_core():
             hits = CJK.findall(text)
             if hits:
                 fail(f"{path.relative_to(ROOT)}: {len(hits)} Chinese "
-                     "characters in core (UI text belongs in a "
-                     "language pack)")
+                     "characters in core code / English strings "
+                     "(translations belong in locales/*.json)")
             else:
                 ok(f"{path.relative_to(ROOT)}: no Chinese characters")
 

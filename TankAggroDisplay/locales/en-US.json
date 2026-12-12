@@ -24,7 +24,9 @@
       "showBorder.label": "Colored border",
       "showBorder.tooltip": "Draw a colored border around the enemy health bar.",
       "iconSize.label": "Icon size",
-      "iconSize.tooltip": "Size of the shield / warning icon."
+      "iconSize.tooltip": "Size of the shield / warning icon.",
+      "showMinimapButton.label": "Show minimap button",
+      "showMinimapButton.tooltip": "Button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way."
     },
     "compartment": {
       "tooltip": "Green = on you. Yellow = close to losing. Red = not on you. Click for settings."
@@ -37,14 +39,17 @@
       "onlyInGroup": "only in group %s.",
       "language": "language = %s",
       "reset": "settings reset.",
-      "langPackMissing": "Chinese language pack not installed (SkyesWoWAddons_zhCN); staying in English."
+      "langUsage": "usage: /tad lang auto|en|zhCN|zhTW",
+      "minimap": "minimap button %s."
     },
     "commands": {
       "title": "commands:",
       "openSettings": "open settings",
       "onOff": "enable/disable",
       "combat": "toggle only-in-combat",
-      "group": "toggle only-in-group"
+      "group": "toggle only-in-group",
+      "debug": "print diagnostics (settings, plates, target threat)",
+      "minimap": "toggle minimap button"
     }
   }
 }

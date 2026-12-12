@@ -1,12 +1,13 @@
-# Range & Facing Alert
+# <img src="icon.svg" width="40" alt=""> Range & Facing Alert
 
 Big centre-screen warning when an ability fails because of **range or
 facing** — so you see it instantly instead of reading the small red
 error text while tanking.
 
 Part of [Skye's WoW Addons](../README.md) for **World of Warcraft:
-Forever** (Interface 16001). English base; Chinese via the
-[SkyesWoWAddons_zhCN](../locales/zhCN/) language pack.
+Forever** (Interface 16001). English, Simplified Chinese (zhCN) and
+Traditional Chinese (zhTW, Taiwan) are bundled — the UI follows your
+client locale automatically, nothing extra to install.
 
 ## Purpose
 
@@ -32,18 +33,16 @@ a big pulsing warning (plus an optional sound):
 2. Fully restart the client (new folders and `.toc` changes are only
    picked up at startup), then enable **Range & Facing Alert** on the
    character screen.
-3. Optional, for Chinese UI: also install
-   [SkyesWoWAddons_zhCN](../locales/zhCN/) the same
-   way. It applies automatically on zhCN/zhTW clients. Detection works
-   on a Chinese client even without the pack — the pack only changes
-   the language of the warnings and settings.
+3. That's it — English / zhCN / zhTW are bundled and follow your
+   client locale. Override with `/rfa lang auto|en|zhCN|zhTW`.
 
 ## How to use
 
 Nothing to press during a fight: fail an ability for range/facing and
 the warning appears. Settings live in the native panel —
 **Esc → Options → AddOns → Range & Facing Alert** — or click the
-bear-paw icon in the minimap addon compartment, or type `/rfa`.
+bear-paw minimap button (or the addon-compartment entry), or type
+`/rfa`.
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -53,6 +52,7 @@ bear-paw icon in the minimap addon compartment, or type `/rfa`.
 | Warn: too far / wrong facing / too close / wrong position | all on | Per-warning toggles |
 | Text size | 44 | Slider 24–72 |
 | Show for (seconds) | 1.4 | Slider 0.6–3.0 |
+| Show minimap button | on | Click for settings, drag along the minimap edge to move |
 | Debug: print error messages | off | See Troubleshooting |
 
 ### Slash commands
@@ -65,7 +65,8 @@ bear-paw icon in the minimap addon compartment, or type `/rfa`.
 | `/rfa combat` | Toggle only-in-combat |
 | `/rfa sound` | Toggle sound |
 | `/rfa size <24-72>` | Warning text size |
-| `/rfa lang auto\|en\|zh` | Warning language (`en` forces English even with the pack; `zh` without the pack prints a note) |
+| `/rfa minimap` | Toggle the minimap button |
+| `/rfa lang auto\|en\|zhCN\|zhTW` | Warning/settings language (`auto` follows the client locale; legacy `zh` = zhCN) |
 | `/rfa on` / `/rfa off` | Enable / disable |
 | `/rfa debug` | Print every UI error message to chat |
 | `/rfa reset` | Back to defaults |
@@ -97,15 +98,15 @@ casts or decides for you.
 
 Repo root is one level up; run tools from there.
 
-- **Strings:** edit `locales/en-US.json` / `locales/zh-CN.json`
+- **Strings:** edit `locales/en-US.json` / `zh-CN.json` / `zh-TW.json`
   (source of truth — see [locales/README.md](locales/README.md) and
   [docs/localization.md](../docs/localization.md)), then
   `python3 tools/build_locales.py`. Never edit generated
-  `Locales/*.lua`. Detection patterns live in the JSON `detection`
-  section and ship in core for all locales; UI translations ship in
-  the language pack under `locales/zhCN/`.
+  `Locales/*.lua`. All locales' UI strings and detection patterns are
+  bundled in the addon.
 - **Validate:** `python3 tools/validate.py` — locale parity,
-  generated-file freshness, TOC checks, no Chinese UI text in core.
+  generated-file freshness, TOC checks, no Chinese text in core code
+  or English strings.
   CI runs it (plus `luac5.1` syntax) on every PR.
 - **Icon:** `python3 tools/make_icons.py` renders `icon.png` /
   `icon.tga` from `icon.svg` (binaries are gitignored; zips carry the

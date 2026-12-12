@@ -108,7 +108,7 @@ def main():
         img = render().resize((512, 512), Image.LANCZOS)
         img.save(ROOT / addon / "icon.png")
         img.resize((256, 256), Image.LANCZOS).save(
-            ROOT / addon / "icon.tga", compression="tga_rle")
+            ROOT / addon / "icon.tga", compression=None)
         print(f"wrote {addon}/icon.png and {addon}/icon.tga")
 
 

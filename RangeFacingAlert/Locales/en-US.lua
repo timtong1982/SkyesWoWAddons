@@ -2,10 +2,12 @@
 -- Source: RangeFacingAlert/locales/en-US.json
 local addonName, ns = ...
 
-ns.EnStrings = {
+ns.Locales = ns.Locales or {}
+ns.Locales["enUS"] = {
     ["commands.combat"] = "toggle only-in-combat (now %s)",
     ["commands.debug"] = "print every error message to chat (now %s)",
     ["commands.lang"] = "warning language",
+    ["commands.minimap"] = "toggle minimap button (now %s)",
     ["commands.onOff"] = "enable/disable (now %s)",
     ["commands.openSettings"] = "open settings",
     ["commands.reset"] = "back to defaults",
@@ -19,10 +21,10 @@ ns.EnStrings = {
     ["compartment.tooltip"] = "Click to open settings. /rfa test previews a warning.",
     ["messages.debugOff"] = "debug off.",
     ["messages.debugOn"] = "debug on - every UI error prints to chat.",
-    ["messages.langPackMissing"] = "Chinese language pack not installed (SkyesWoWAddons_zhCN); staying in English.",
-    ["messages.langUsage"] = "usage: /rfa lang auto|en|zh",
+    ["messages.langUsage"] = "usage: /rfa lang auto|en|zhCN|zhTW",
     ["messages.loaded"] = "loaded. Big warning on range/facing failures. /rfa for commands.",
     ["messages.locked"] = "locked.",
+    ["messages.minimap"] = "minimap button %s.",
     ["messages.off"] = "off.",
     ["messages.on"] = "on.",
     ["messages.onlyInCombat"] = "only in combat %s.",
@@ -44,6 +46,8 @@ ns.EnStrings = {
     ["settings.showClose.tooltip"] = "Target too close (e.g. Feral Charge minimum range).",
     ["settings.showFacing.label"] = "Warn: wrong facing",
     ["settings.showFacing.tooltip"] = "Facing the wrong way / target must be in front of you.",
+    ["settings.showMinimapButton.label"] = "Show minimap button",
+    ["settings.showMinimapButton.tooltip"] = "Button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way.",
     ["settings.showRange.label"] = "Warn: too far",
     ["settings.showRange.tooltip"] = "Target out of range / too far away.",
     ["settings.size.label"] = "Text size",
@@ -57,3 +61,4 @@ ns.EnStrings = {
     ["warnings.facing"] = "WRONG WAY  -  FACE THE TARGET",
     ["warnings.range"] = "TOO FAR  -  MOVE CLOSER",
 }
+ns.EnStrings = ns.Locales["enUS"]

@@ -32,7 +32,9 @@
       "duration.label": "Show for (seconds)",
       "duration.tooltip": "How long the warning stays on screen.",
       "debug.label": "Debug: print error messages",
-      "debug.tooltip": "Print every UI error message to chat. Use this if a failure does not trigger a warning, and send the line to the author."
+      "debug.tooltip": "Print every UI error message to chat. Use this if a failure does not trigger a warning, and send the line to the author.",
+      "showMinimapButton.label": "Show minimap button",
+      "showMinimapButton.tooltip": "Button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way."
     },
     "warnings": {
       "range": "TOO FAR  -  MOVE CLOSER",
@@ -55,9 +57,9 @@
       "debugOn": "debug on - every UI error prints to chat.",
       "debugOff": "debug off.",
       "reset": "reset to defaults.",
-      "langUsage": "usage: /rfa lang auto|en|zh",
-      "langPackMissing": "Chinese language pack not installed (SkyesWoWAddons_zhCN); staying in English.",
-      "settingsFailed": "settings panel failed: %s"
+      "langUsage": "usage: /rfa lang auto|en|zhCN|zhTW",
+      "settingsFailed": "settings panel failed: %s",
+      "minimap": "minimap button %s."
     },
     "commands": {
       "title": "commands:",
@@ -70,7 +72,8 @@
       "sound": "toggle sound (now %s)",
       "onOff": "enable/disable (now %s)",
       "debug": "print every error message to chat (now %s)",
-      "reset": "back to defaults"
+      "reset": "back to defaults",
+      "minimap": "toggle minimap button (now %s)"
     }
   },
   "detection": {

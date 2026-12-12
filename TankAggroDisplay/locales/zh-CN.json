@@ -23,7 +23,9 @@
       "showBorder.label": "彩色边框",
       "showBorder.tooltip": "在敌方血条周围画彩色边框。",
       "iconSize.label": "图标大小",
-      "iconSize.tooltip": "盾牌/警告图标的大小。"
+      "iconSize.tooltip": "盾牌/警告图标的大小。",
+      "showMinimapButton.label": "显示小地图按钮",
+      "showMinimapButton.tooltip": "小地图边缘的按钮：点击打开设置，拖动可移动。插件收纳菜单入口不受影响。"
     },
     "compartment": {
       "tooltip": "绿色=打你。黄色=快丢了。红色=没打你。点击打开设置。"
@@ -36,14 +38,17 @@
       "onlyInGroup": "仅组队时：%s。",
       "language": "语言 = %s",
       "reset": "设置已重置。",
-      "langPackMissing": "未安装中文语言包（SkyesWoWAddons_zhCN），继续使用英文。"
+      "langUsage": "用法：/tad lang auto|en|zhCN|zhTW",
+      "minimap": "小地图按钮：%s。"
     },
     "commands": {
       "title": "命令：",
       "openSettings": "打开设置",
       "onOff": "启用/禁用",
       "combat": "切换仅战斗中",
-      "group": "切换仅组队时"
+      "group": "切换仅组队时",
+      "debug": "打印诊断信息（设置、姓名板、目标仇恨）",
+      "minimap": "切换小地图按钮"
     }
   }
 }

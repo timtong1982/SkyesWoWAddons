@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1 — 2026-12-12
+
+- Warning **background opacity and color** settings: opacity slider
+  (0% transparent – 100% solid, default 45% black as before), RGB
+  sliders, and a native color-picker button when the client provides
+  it. Live preview while adjusting.
+- **Gameplay-impact warning** in the settings panel, preview and chat
+  when the background is nearly solid (blocks the fight), nearly
+  transparent (text hard to read), or a bright color at real opacity
+  (flashes / washes out the warning text).
+- `/rfa bg <0-100>` sets opacity, `/rfa bg RRGGBB` sets color.
+
 ## 0.4.0 — 2026-12-11
 
 - All supported locales are now **bundled in the addon**: English,

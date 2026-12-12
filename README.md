@@ -79,9 +79,14 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   (rebuild locales + icons first), `--watch` (redeploy on every save),
   `--remove-legacy`, `--dry-run`.
 - `python3 tools/build_zips.py` builds the release zips
-  (`--out dist` for CI). Tagging `vX.Y.Z` runs the release workflow:
-  validate, render icons, build both zips, attach them to a GitHub
-  Release. Manual run (Actions tab) produces the zips as artifacts.
+  (`--out dist` for CI).
+- **Releasing is automatic on merge:** bump the root `VERSION` file
+  (`X.Y.Z`) in your PR; when it merges to `main`, the release workflow
+  tags `vX.Y.Z`, validates, renders icons, builds both zips and
+  publishes a GitHub Release. If the tag already exists it does
+  nothing. Pushing a `vX.Y.Z` tag manually also works; a manual
+  Actions run releases the current `VERSION` if untagged, else
+  produces artifacts only.
 - `python3 tools/validate.py` checks locale parity (en vs zh-CN vs
   zh-TW), generated-file freshness, TOC file lists, Interface/Version
   fields, and that no Chinese text leaked into core code or the

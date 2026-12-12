@@ -52,6 +52,14 @@ bear-paw minimap button (or the addon-compartment entry), or type
 | Warn: too far / wrong facing / too close / wrong position | all on | Per-warning toggles |
 | Text size | 44 | Slider 24–72 |
 | Show for (seconds) | 1.4 | Slider 0.6–3.0 |
+| Background opacity | 45% | Slider 0% (transparent) – 100% (solid), live preview |
+| Background color | black | RGB sliders + color-picker button when available |
+
+> **Background warning:** the settings panel, live preview and chat warn
+> you when the background may hurt gameplay — nearly solid (≥80% opacity,
+> blocks your view of the fight), nearly transparent (≤10%, warning text
+> hard to read), or a bright color at real opacity (flashes and washes
+> out the warning text).
 | Show minimap button | on | Click for settings, drag along the minimap edge to move |
 | Debug: print error messages | off | See Troubleshooting |
 
@@ -65,6 +73,7 @@ bear-paw minimap button (or the addon-compartment entry), or type
 | `/rfa combat` | Toggle only-in-combat |
 | `/rfa sound` | Toggle sound |
 | `/rfa size <24-72>` | Warning text size |
+| `/rfa bg <0-100>` / `/rfa bg RRGGBB` | Background opacity % / background color |
 | `/rfa minimap` | Toggle the minimap button |
 | `/rfa lang auto\|en\|zhCN\|zhTW` | Warning/settings language (`auto` follows the client locale; legacy `zh` = zhCN) |
 | `/rfa on` / `/rfa off` | Enable / disable |

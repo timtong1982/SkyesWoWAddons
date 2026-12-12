@@ -19,6 +19,10 @@ local DEFAULTS = {
     debug = false,
     size = 44,
     duration = 1.4,
+    bgAlpha = 0.45, -- background opacity: 0 = fully transparent, 1 = solid
+    bgR = 0,
+    bgG = 0,
+    bgB = 0,
     language = "auto", -- auto | en | zhCN | zhTW
     showRange = true,
     showFacing = true,
@@ -125,6 +129,9 @@ end
 
 -- Display frame ------------------------------------------------------------
 
+local ApplyFont -- forward declaration; defined below
+local hideAt = 0
+
 local frame = CreateFrame("Frame", nil, UIParent)
 frame:SetSize(760, 96)
 frame:SetFrameStrata("HIGH")
@@ -134,13 +141,77 @@ frame:Hide()
 
 local bg = frame:CreateTexture(nil, "BACKGROUND")
 bg:SetAllPoints(frame)
-bg:SetColorTexture(0, 0, 0, 0.45)
 
 local text = frame:CreateFontString(nil, "OVERLAY")
-text:SetPoint("CENTER", frame, "CENTER", 0, 0)
+text:SetPoint("CENTER", frame, "CENTER", 0, 10)
 text:SetJustifyH("CENTER")
 
-local function ApplyFont()
+-- Small line under the warning, only used by the settings preview to
+-- flag background choices that can hurt gameplay (see BgImpact).
+local impactText = frame:CreateFontString(nil, "OVERLAY")
+impactText:SetPoint("CENTER", frame, "CENTER", 0, -34)
+impactText:SetJustifyH("CENTER")
+impactText:Hide()
+
+local function ApplyBackground()
+    local r = db and db.bgR or DEFAULTS.bgR
+    local g = db and db.bgG or DEFAULTS.bgG
+    local b = db and db.bgB or DEFAULTS.bgB
+    local a = db and db.bgAlpha or DEFAULTS.bgAlpha
+    bg:SetColorTexture(r, g, b, a)
+end
+
+-- Returns a locale key when the current background settings may hurt
+-- gameplay, else nil. Thresholds: near-solid blocks the view behind
+-- the warning; near-invisible leaves the text unreadable over bright
+-- scenery; a bright color at real opacity flashes and washes out the
+-- warning text itself.
+local function BgImpact()
+    local a = db and db.bgAlpha or DEFAULTS.bgAlpha
+    local r = db and db.bgR or DEFAULTS.bgR
+    local g = db and db.bgG or DEFAULTS.bgG
+    local b = db and db.bgB or DEFAULTS.bgB
+    if a >= 0.8 then return "settings.bgImpact.blocking" end
+    if a <= 0.1 then return "settings.bgImpact.invisible" end
+    local luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    if luminance >= 0.65 and a >= 0.35 then
+        return "settings.bgImpact.bright"
+    end
+    return nil
+end
+
+local lastImpactKey
+local function RefreshBgPreview(announce)
+    ApplyBackground()
+    local impactKey = BgImpact()
+    if impactKey then
+        impactText:SetText(T(impactKey))
+        impactText:SetTextColor(1, 0.85, 0.2)
+        local fontPath = GameFontNormal and GameFontNormal:GetFont()
+        if fontPath then impactText:SetFont(fontPath, 16, "OUTLINE") end
+        impactText:Show()
+        if announce and impactKey ~= lastImpactKey then
+            print(PREFIX .. T(impactKey))
+        end
+    else
+        impactText:Hide()
+    end
+    lastImpactKey = impactKey
+end
+
+-- Live preview while adjusting background settings: show the warning
+-- frame (with the impact line when risky) without sound.
+local function PreviewBackground()
+    RefreshBgPreview(true)
+    text:SetText(T("warnings.range"))
+    text:SetTextColor(WARNINGS.range.r, WARNINGS.range.g, WARNINGS.range.b)
+    ApplyFont()
+    frame:SetAlpha(1)
+    frame:Show()
+    hideAt = GetTime() + 2.5
+end
+
+function ApplyFont()
     -- Reuse the client's own font so Chinese text renders on a zhCN client.
     local fontPath = GameFontNormal and GameFontNormal:GetFont()
     if fontPath then
@@ -155,7 +226,6 @@ local function ApplyPosition()
     frame:SetPoint(db.point, UIParent, db.relPoint, db.x, db.y)
 end
 
-local hideAt = 0
 local lastSoundAt = 0
 local unlocked = false
 
@@ -164,6 +234,8 @@ local function ShowWarning(kind)
     if not warning then return end
     text:SetText(T(warning.key))
     text:SetTextColor(warning.r, warning.g, warning.b)
+    impactText:Hide()
+    ApplyBackground()
     ApplyFont()
     frame:SetAlpha(1)
     frame:Show()
@@ -209,6 +281,7 @@ local function SetUnlocked(value)
     if value then
         text:SetText(T("warnings.drag"))
         text:SetTextColor(1, 1, 1)
+        RefreshBgPreview(false)
         ApplyFont()
         frame:SetAlpha(1)
         frame:Show()
@@ -231,6 +304,7 @@ function events:ADDON_LOADED(loaded)
     if db.language == "zh" then db.language = "zhCN" end -- legacy value
     ns.db = db
     ApplyPosition()
+    ApplyBackground()
     ApplyFont()
     -- Settings registration waits for PLAYER_LOGIN so SavedVariables
     -- (including the language override) are settled before labels
@@ -310,9 +384,26 @@ local settingsCategory
 local PrintHelp
 
 local function RegisterSettingsInternal()
-    local category = Settings.RegisterVerticalLayoutCategory(
+    local category, layout = Settings.RegisterVerticalLayoutCategory(
         T("settings.title"))
     settingsCategory = category
+
+    -- Section / warning header rows. Guarded: if the initializer API
+    -- is absent on this client, controls still register normally and
+    -- the impact warning still shows in the live preview + chat.
+    local function Header(textKey, shownPredicate)
+        if not layout or not layout.AddInitializer
+            or type(CreateSettingsListSectionHeaderInitializer) ~= "function" then
+            return
+        end
+        local ok, initializer = pcall(
+            CreateSettingsListSectionHeaderInitializer, T(textKey))
+        if not ok or not initializer then return end
+        if shownPredicate and initializer.AddShownPredicate then
+            pcall(initializer.AddShownPredicate, initializer, shownPredicate)
+        end
+        pcall(layout.AddInitializer, layout, initializer)
+    end
 
     local function Checkbox(key, onChanged)
         local setting = Settings.RegisterAddOnSetting(category,
@@ -335,7 +426,10 @@ local function RegisterSettingsInternal()
         local options = Settings.CreateSliderOptions(minValue, maxValue, step)
         if MinimalSliderWithSteppersMixin and options.SetLabelFormatter then
             options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right,
-                function(value) return string.format(format, value) end)
+                function(value)
+                    if format == "%.0f%%" then value = value * 100 end
+                    return string.format(format, value)
+                end)
         end
         Settings.CreateSlider(category, setting, options,
             T("settings." .. key .. ".tooltip"))
@@ -355,6 +449,65 @@ local function RegisterSettingsInternal()
 
     Slider("size", 24, 72, 2, "%d", function() ApplyFont() end)
     Slider("duration", 0.6, 3.0, 0.1, "%.1f")
+
+    -- Background transparency + color, with gameplay-impact warnings.
+    -- The warning headers show only while the current values are in a
+    -- risky range (re-evaluated when the panel redraws); the live
+    -- preview under the sliders flags it immediately either way.
+    Header("settings.bgHeader")
+    Header("settings.bgImpact.blocking",
+        function() return BgImpact() == "settings.bgImpact.blocking" end)
+    Header("settings.bgImpact.invisible",
+        function() return BgImpact() == "settings.bgImpact.invisible" end)
+    Header("settings.bgImpact.bright",
+        function() return BgImpact() == "settings.bgImpact.bright" end)
+    Slider("bgAlpha", 0, 1, 0.05, "%.0f%%",
+        function() PreviewBackground() end)
+    Slider("bgR", 0, 1, 0.05, "%.0f%%",
+        function() PreviewBackground() end)
+    Slider("bgG", 0, 1, 0.05, "%.0f%%",
+        function() PreviewBackground() end)
+    Slider("bgB", 0, 1, 0.05, "%.0f%%",
+        function() PreviewBackground() end)
+
+    -- Native color picker button, when the client provides the
+    -- button initializer + ColorPickerFrame. RGB sliders above remain
+    -- the always-available path.
+    if layout and layout.AddInitializer
+        and type(CreateSettingsButtonInitializer) == "function"
+        and ColorPickerFrame
+        and ColorPickerFrame.SetupColorPickerAndShow then
+        local function OpenColorPicker()
+            local info = {
+                r = db.bgR, g = db.bgG, b = db.bgB,
+                opacity = db.bgAlpha, hasOpacity = true,
+                swatchFunc = function()
+                    local r, g, b = ColorPickerFrame:GetColorRGB()
+                    db.bgR, db.bgG, db.bgB = r, g, b
+                    if ColorPickerFrame.GetColorAlpha then
+                        db.bgAlpha = ColorPickerFrame:GetColorAlpha()
+                    end
+                    PreviewBackground()
+                end,
+                cancelFunc = function(previous)
+                    if previous then
+                        db.bgR = previous.r or db.bgR
+                        db.bgG = previous.g or db.bgG
+                        db.bgB = previous.b or db.bgB
+                        db.bgAlpha = previous.opacity or db.bgAlpha
+                    end
+                    PreviewBackground()
+                end,
+            }
+            ColorPickerFrame:SetupColorPickerAndShow(info)
+        end
+        local ok, initializer = pcall(CreateSettingsButtonInitializer,
+            T("settings.bgColor.label"), T("settings.bgColor.button"),
+            OpenColorPicker, T("settings.bgColor.tooltip"), false)
+        if ok and initializer then
+            pcall(layout.AddInitializer, layout, initializer)
+        end
+    end
 
     Checkbox("showMinimapButton", function() UpdateMinimapButton() end)
     Checkbox("debug")
@@ -508,6 +661,7 @@ function PrintHelp()
     print("  /rfa unlock | lock              - " .. T("commands.unlock"))
     print("  /rfa size <24-72>               - "
         .. string.format(T("commands.size"), tostring(db.size)))
+    print("  /rfa bg <0-100|RRGGBB>         - " .. T("commands.bg"))
     print("  /rfa sound                      - "
         .. string.format(T("commands.sound"), state(db.sound)))
     print("  /rfa on | off                   - "
@@ -557,6 +711,20 @@ SlashCmdList["RANGEFACINGALERT"] = function(input)
         db.onlyInCombat = not db.onlyInCombat
         print(PREFIX .. string.format(T("messages.onlyInCombat"),
             T(db.onlyInCombat and "common.on" or "common.off")))
+    elseif cmd == "bg" then
+        local pct = tonumber(arg)
+        local hex = string.match(arg or "", "^(%x%x)(%x%x)(%x%x)$")
+        if hex then
+            db.bgR = tonumber(string.sub(arg, 1, 2), 16) / 255
+            db.bgG = tonumber(string.sub(arg, 3, 4), 16) / 255
+            db.bgB = tonumber(string.sub(arg, 5, 6), 16) / 255
+            PreviewBackground()
+        elseif pct and pct >= 0 and pct <= 100 then
+            db.bgAlpha = pct / 100
+            PreviewBackground()
+        else
+            print(PREFIX .. T("messages.bgUsage"))
+        end
     elseif cmd == "sound" then
         db.sound = not db.sound
         print(PREFIX .. string.format(T("messages.sound"),
@@ -576,6 +744,7 @@ SlashCmdList["RANGEFACINGALERT"] = function(input)
             db[key] = value
         end
         ApplyPosition()
+        ApplyBackground()
         ApplyFont()
         print(PREFIX .. T("messages.reset"))
     else

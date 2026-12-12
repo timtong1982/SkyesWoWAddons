@@ -1,14 +1,29 @@
 name: release
 
-# Tag vX.Y.Z -> build both addon zips and attach to a GitHub Release.
-# Manual run (Actions tab -> release -> Run workflow) -> zips as artifacts.
+# Auto-release on merge: when a PR that bumps the root VERSION file
+# (X.Y.Z) merges to main, this workflow tags vX.Y.Z and publishes a
+# GitHub Release with both addon zips. If that tag already exists, it
+# does nothing, so re-merges / unrelated VERSION touches are safe.
+# Pushing a vX.Y.Z tag manually still works the same way.
+# Manual run (Actions tab -> release -> Run workflow) releases the
+# current VERSION if its tag does not exist yet, else artifacts only.
+#
+# Note: a tag created with GITHUB_TOKEN does not trigger other
+# workflows, so this workflow creates the tag + release itself in one
+# run instead of relying on the tag push to retrigger it.
 on:
   push:
+    branches: [main]
+    paths: [VERSION]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -16,16 +31,45 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Determine version and whether to release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(tr -d '[:space:]' < VERSION)"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION must be X.Y.Z, got '$VERSION'"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists; nothing to release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v6
+        if: steps.rel.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
         with:
           python-version: "3.x"
 
       - name: Install Lua 5.1 (luac5.1) and Pillow (icons)
+        if: steps.rel.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update && sudo apt-get install -y lua5.1
           pip install Pillow
 
       - name: Build locales, validate, render icons
+        if: steps.rel.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           python3 tools/build_locales.py
           python3 tools/validate.py
@@ -34,20 +78,30 @@ jobs:
           python3 tools/make_icons.py
 
       - name: Build release zips
+        if: steps.rel.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
         run: python3 tools/build_zips.py --out dist
 
       - name: Upload zips as artifacts
+        if: steps.rel.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v6
         with:
           name: addon-zips
           path: dist/*.zip
 
-      - name: Attach zips to GitHub Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Tag and publish GitHub Release
+        if: steps.rel.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip \
-            --title "$GITHUB_REF_NAME" \
-            --notes "RangeFacingAlert + TankAggroDisplay for WoW Forever (Interface 16001). Unzip into _forever_/Interface/AddOns/." \
-          || gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+          NOTES="RangeFacingAlert + TankAggroDisplay for WoW Forever (Interface 16001). Unzip into _forever_/Interface/AddOns/."
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            gh release create "$TAG" dist/*.zip \
+              --title "$TAG" --notes "$NOTES" \
+            || gh release upload "$TAG" dist/*.zip --clobber
+          else
+            # Creates tag $TAG at this commit and the release in one go.
+            gh release create "$TAG" dist/*.zip \
+              --target "$GITHUB_SHA" \
+              --title "$TAG" --notes "$NOTES"
+          fi

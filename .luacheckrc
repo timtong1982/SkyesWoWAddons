@@ -32,6 +32,7 @@ read_globals = {
     "GetGameMessageInfo",
     "GetLocale",
     "GetTime",
+    "LibStub",
     "IsInGroup",
     "IsInRaid",
     "Minimap",

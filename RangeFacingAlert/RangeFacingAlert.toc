@@ -2,7 +2,7 @@
 ## Title: Range & Facing Alert
 ## Notes: Big warning when an ability fails because the target is too far, too close, or you are facing the wrong way. /rfa opens settings.
 ## Author: Skye
-## Version: 0.5.1
+## Version: 0.6.0
 ## Category: Combat
 ## IconTexture: Interface\AddOns\RangeFacingAlert\icon
 ## AddonCompartmentFunc: RangeFacingAlert_OnAddonCompartmentClick

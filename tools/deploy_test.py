@@ -158,14 +158,38 @@ def run_build():
                 sys.exit(f"error: tools/{script} failed")
 
 
+def ensure_icons(names, args):
+    """icon.tga is gitignored/generated; a fresh clone has none and
+    deploying without it leaves a blank minimap icon. Render it
+    automatically; fail loud if that is impossible."""
+    missing = [n for n in names if n != "SkyeWoWProbe"
+               and not (ADDONS[n] / "icon.tga").exists()]
+    if not missing:
+        return
+    print(f"icon.tga missing for {', '.join(missing)} -- "
+          "rendering via tools/make_icons.py ...")
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "make_icons.py")])
+    still = [n for n in missing if not (ADDONS[n] / "icon.tga").exists()]
+    if r.returncode != 0 or still:
+        msg = ("error: could not render icon.tga (Pillow missing? run "
+               "env-setup) -- deploying now would leave a blank "
+               "minimap icon")
+        if args.allow_missing_icon:
+            print("warning: " + msg + "; continuing "
+                  "(--allow-missing-icon)")
+        else:
+            sys.exit(msg + ". Fix the environment or pass "
+                     "--allow-missing-icon.")
+
+
 def deploy_one(name, addons_dir, dry_run, force):
     src = ADDONS[name]
     files = runtime_files(src)
     if not any(p.suffix == ".toc" for p in files):
         sys.exit(f"error: {src} has no .toc -- wrong repo layout?")
     if name != "SkyeWoWProbe" and not (src / "icon.tga").exists():
-        print(f"warning: {name}/icon.tga missing (run tools/make_icons.py, "
-              "needs Pillow) -- minimap icon will be blank")
+        print(f"warning: {name}/icon.tga missing -- minimap icon "
+              "will be blank")
     dest = addons_dir / name
     if dest.exists() and any(dest.iterdir()) \
             and not (dest / f"{name}.toc").exists() and not force:
@@ -224,7 +248,12 @@ def main():
     ap.add_argument("--save", action="store_true",
                     help="remember the WoW path in .wow-deploy.local.json")
     ap.add_argument("--build", action="store_true",
-                    help="run build_locales.py + make_icons.py first")
+                    help="run build_locales.py + make_icons.py first "
+                    "(icons are auto-rendered when missing even "
+                    "without this flag)")
+    ap.add_argument("--allow-missing-icon", action="store_true",
+                    help="deploy even if icon.tga cannot be rendered "
+                    "(minimap icon will be blank)")
     ap.add_argument("--watch", action="store_true",
                     help="keep running; redeploy whenever a file changes")
     ap.add_argument("--remove-legacy", action="store_true",
@@ -253,6 +282,7 @@ def main():
         save_config(addons_dir)
     if args.build:
         run_build()
+    ensure_icons(names, args)
     deploy(names, addons_dir, args)
     if args.watch:
         print("watching for changes (Ctrl+C to stop) -- /reload in game "

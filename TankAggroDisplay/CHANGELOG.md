@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-12
+
+- Minimap button is now a **named frame**
+  (`TankAggroDisplayMinimapButton`) and registers with LibDBIcon
+  when present, so button collectors (Pig, MinimapButtonBag, ...)
+  can find it and show it in their panel.
+
 ## 0.3.0 — 2026-12-11
 
 - All supported locales are now **bundled in the addon**: English,

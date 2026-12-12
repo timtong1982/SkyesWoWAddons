@@ -52,7 +52,7 @@ bear-paw minimap button (or the addon-compartment entry), or type
 | Warn: too far / wrong facing / too close / wrong position | all on | Per-warning toggles |
 | Text size | 44 | Slider 24–72 |
 | Show for (seconds) | 1.4 | Slider 0.6–3.0 |
-| Background opacity | 45% | Slider 0% (transparent) – 100% (solid), live preview |
+| Background opacity | 15% | Slider 0% (transparent) – 100% (solid), live preview |
 | Background color | black | RGB sliders + color-picker button when available |
 
 > **Background warning:** the settings panel, live preview and chat warn

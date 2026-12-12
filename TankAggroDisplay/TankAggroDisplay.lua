@@ -365,7 +365,10 @@ UpdateMinimapButton = function()
         return
     end
     if not minimapButton then
-        local button = CreateFrame("Button", nil, Minimap)
+        -- Named frame: minimap-button collectors (Pig, MBB, ...) find
+        -- buttons by name; unnamed buttons are invisible to them.
+        local button = CreateFrame("Button",
+            "TankAggroDisplayMinimapButton", Minimap)
         button:SetSize(31, 31)
         button:SetFrameStrata("MEDIUM")
         button:SetFrameLevel(8)
@@ -425,6 +428,20 @@ UpdateMinimapButton = function()
             PositionMinimapButton()
         end)
         minimapButton = button
+        -- Optional LibDBIcon registration for button collectors;
+        -- no hard dependency if the library is absent.
+        local libDBIcon = LibStub and LibStub("LibDBIcon-1.0", true)
+        if libDBIcon and not libDBIcon:IsRegistered("TankAggroDisplay") then
+            libDBIcon:Register("TankAggroDisplay", {
+                type = "launcher",
+                icon = "Interface\\AddOns\\TankAggroDisplay\\icon",
+                OnClick = function() OpenSettings() end,
+                OnTooltipShow = function(tooltip)
+                    tooltip:SetText(T("settings.title"))
+                    tooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)
+                end,
+            }, db)
+        end
     end
     PositionMinimapButton()
     minimapButton:Show()

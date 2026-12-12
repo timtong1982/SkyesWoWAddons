@@ -14,7 +14,7 @@
         "CreateSettingsButtonInitializer",
         "GetLocale",
         "GetTime",
-        "GetBuildInfo", "GetGameMessageInfo", "IsInGroup", "IsInRaid", "SkyeWoWProbeDB", "GetCursorPosition",
+        "GetBuildInfo", "GetGameMessageInfo", "LibStub", "IsInGroup", "IsInRaid", "SkyeWoWProbeDB", "GetCursorPosition",
         "PlaySound",
         "SOUNDKIT",
         "SlashCmdList",

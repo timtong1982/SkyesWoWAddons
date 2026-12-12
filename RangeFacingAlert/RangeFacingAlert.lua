@@ -19,7 +19,7 @@ local DEFAULTS = {
     debug = false,
     size = 44,
     duration = 1.4,
-    bgAlpha = 0.45, -- background opacity: 0 = fully transparent, 1 = solid
+    bgAlpha = 0.15, -- background opacity: 0 = fully transparent, 1 = solid
     bgR = 0,
     bgG = 0,
     bgB = 0,
@@ -577,7 +577,10 @@ UpdateMinimapButton = function()
         return
     end
     if not minimapButton then
-        local button = CreateFrame("Button", nil, Minimap)
+        -- Named frame: minimap-button collectors (Pig, MBB, ...) find
+        -- buttons by name; unnamed buttons are invisible to them.
+        local button = CreateFrame("Button",
+            "RangeFacingAlertMinimapButton", Minimap)
         button:SetSize(31, 31)
         button:SetFrameStrata("MEDIUM")
         button:SetFrameLevel(8)
@@ -637,6 +640,20 @@ UpdateMinimapButton = function()
             PositionMinimapButton()
         end)
         minimapButton = button
+        -- Optional LibDBIcon registration for button collectors;
+        -- no hard dependency if the library is absent.
+        local libDBIcon = LibStub and LibStub("LibDBIcon-1.0", true)
+        if libDBIcon and not libDBIcon:IsRegistered("RangeFacingAlert") then
+            libDBIcon:Register("RangeFacingAlert", {
+                type = "launcher",
+                icon = "Interface\\AddOns\\RangeFacingAlert\\icon",
+                OnClick = function() OpenSettings() end,
+                OnTooltipShow = function(tooltip)
+                    tooltip:SetText(T("settings.title"))
+                    tooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)
+                end,
+            }, db)
+        end
     end
     PositionMinimapButton()
     minimapButton:Show()

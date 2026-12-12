@@ -6,7 +6,7 @@ error text while tanking.
 
 Part of [Skye's WoW Addons](../README.md) for **World of Warcraft:
 Forever** (Interface 16001). English base; Chinese via the
-[SkyesWoWAddons_zhCN](../locales/zhCN/SkyesWoWAddons_zhCN/) language pack.
+[SkyesWoWAddons_zhCN](../locales/zhCN/) language pack.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ a big pulsing warning (plus an optional sound):
    picked up at startup), then enable **Range & Facing Alert** on the
    character screen.
 3. Optional, for Chinese UI: also install
-   [SkyesWoWAddons_zhCN](../locales/zhCN/SkyesWoWAddons_zhCN/) the same
+   [SkyesWoWAddons_zhCN](../locales/zhCN/) the same
    way. It applies automatically on zhCN/zhTW clients. Detection works
    on a Chinese client even without the pack — the pack only changes
    the language of the warnings and settings.

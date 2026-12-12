@@ -6,7 +6,7 @@ health bars alone.
 
 Part of [Skye's WoW Addons](../README.md) for **World of Warcraft:
 Forever** (Interface 16001). English base; Chinese via the
-[SkyesWoWAddons_zhCN](../locales/zhCN/SkyesWoWAddons_zhCN/) language pack.
+[SkyesWoWAddons_zhCN](../locales/zhCN/) language pack.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ around it.
 3. Turn enemy nameplates on: Options → Interface → Nameplates, or
    press **V**. No nameplates, nothing to draw on.
 4. Optional, for Chinese UI: also install
-   [SkyesWoWAddons_zhCN](../locales/zhCN/SkyesWoWAddons_zhCN/) the same
+   [SkyesWoWAddons_zhCN](../locales/zhCN/) the same
    way. It applies automatically on zhCN/zhTW clients.
 
 ## How to use

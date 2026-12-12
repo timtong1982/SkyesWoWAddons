@@ -20,7 +20,7 @@ OUT_DIR = ROOT.parent
 ADDONS = {
     "RangeFacingAlert": "RangeFacingAlert",
     "TankAggroDisplay": "TankAggroDisplay",
-    "SkyesWoWAddons_zhCN": "locales/zhCN/SkyesWoWAddons_zhCN",
+    "SkyesWoWAddons_zhCN": "locales/zhCN",
 }
 
 

@@ -5,18 +5,19 @@ language-pack addons, one folder per client locale:
 
 ```
 locales/
-  zhCN/
-    SkyesWoWAddons_zhCN/    <- Chinese (zhCN) pack addon
+  zhCN/                     <- Chinese (zhCN) pack
+    SkyesWoWAddons_zhCN.toc
+    Locales/
   deDE/                     <- future example
-    SkyesWoWAddons_deDE/
+    SkyesWoWAddons_deDE.toc
+    Locales/
 ```
 
-The inner folder is the actual addon: its name
-(`SkyesWoWAddons_zhCN`) is what lands in
-`World of Warcraft\_forever_\Interface\AddOns\` and must match the
-`.toc` inside it. The outer folder is just the client locale code
-(`zhCN`, `deDE`, `koKR`, ...) so packs stay organized as languages are
-added.
+The locale folder itself is the pack source -- no redundant inner
+folder. `tools/build_zips.py` packages it into the release zip under
+the addon name (`SkyesWoWAddons_zhCN/`), which is what lands in
+`World of Warcraft\_forever_\Interface\AddOns\` and matches the
+`.toc` name, as WoW requires.
 
 ## How it works
 
@@ -33,7 +34,7 @@ added.
 - String source of truth is JSON in each addon
   (`<Addon>/locales/en-US.json`, `zh-CN.json`, ...);
   `tools/build_locales.py` generates the pack Lua under
-  `locales/<clientLocale>/SkyesWoWAddons_<clientLocale>/Locales/`.
+  `locales/<clientLocale>/Locales/`.
   Never edit the generated Lua.
 
 ## Adding a language
@@ -44,8 +45,8 @@ version:
 1. Add `locales/<language>-<REGION>.json` (e.g. `de-DE.json`) to each
    core addon, translated values only, keys unchanged.
 2. Run `python3 tools/build_locales.py` from the repo root — it
-   creates `locales/deDE/SkyesWoWAddons_deDE/Locales/<Addon>.de-DE.lua`.
-3. Create `locales/deDE/SkyesWoWAddons_deDE/SkyesWoWAddons_deDE.toc`
+   creates `locales/deDE/Locales/<Addon>.de-DE.lua`.
+3. Create `locales/deDE/SkyesWoWAddons_deDE.toc`
    modeled on the zhCN pack's, plus a README for the pack.
 4. Register the pack in `tools/build_zips.py` and the root README
    addon table.

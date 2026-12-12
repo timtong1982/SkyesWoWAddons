@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Skye's WoW Addons - Chinese (zhCN)
+## Notes: Chinese (zhCN) language pack for Range & Facing Alert and Tank Aggro Display. Install alongside them; applies automatically on zhCN/zhTW clients.
+## Author: Skye
+## Version: 0.1.0
+## Category: Combat
+## OptionalDeps: RangeFacingAlert, TankAggroDisplay
+
+Locales\RangeFacingAlert.zh-CN.lua
+Locales\TankAggroDisplay.zh-CN.lua

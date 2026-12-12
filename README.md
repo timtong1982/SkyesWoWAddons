@@ -68,7 +68,20 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   into each addon. Commit JSON and generated Lua together.
 - `python3 tools/make_icons.py` renders `icon.png` + `icon.tga` for
   each addon from its `icon.svg` design.
-- `python3 tools/build_zips.py` builds the release zips.
+- **Test deploy** from a local clone straight into your WoW install
+  (Windows + macOS, copies runtime files only, SavedVariables untouched):
+  `python tools/deploy_test.py` on Windows or
+  `python3 tools/deploy_test.py` on macOS — or the wrappers
+  `.\deploy-test.ps1` / `./deploy-test.sh`. Auto-detects common WoW
+  locations; first run asks for the path if needed and remembers it in
+  `.wow-deploy.local.json` (gitignored). Options: `rfa` / `tad` /
+  `probe` to pick addons, `--wow-path <folder> --save`, `--build`
+  (rebuild locales + icons first), `--watch` (redeploy on every save),
+  `--remove-legacy`, `--dry-run`.
+- `python3 tools/build_zips.py` builds the release zips
+  (`--out dist` for CI). Tagging `vX.Y.Z` runs the release workflow:
+  validate, render icons, build both zips, attach them to a GitHub
+  Release. Manual run (Actions tab) produces the zips as artifacts.
 - `python3 tools/validate.py` checks locale parity (en vs zh-CN vs
   zh-TW), generated-file freshness, TOC file lists, Interface/Version
   fields, and that no Chinese text leaked into core code or the
@@ -81,9 +94,10 @@ remind — they never cast, target, or decide for the player.
 
 ## Contributing
 
-`main` is a protected branch. **All changes land through a pull
-request** — no direct commits to `main`, no force-pushes, for anyone,
-including the repo owner and Skye.
+`main` is protected by a ruleset. **Changes land through a pull
+request** with CI green; the repo owner (sole dev) keeps an admin
+bypass for emergencies, everyone else — including Skye — goes through
+review.
 
 1. Create a branch for the change (e.g. `feature/...`, `fix/...`,
    `locale/...`).

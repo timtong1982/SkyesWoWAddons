@@ -33,7 +33,22 @@
       "debug.label": "除錯：印出錯誤訊息",
       "debug.tooltip": "將每條介面錯誤訊息印到聊天視窗。如果某次失敗沒有觸發警告，請開啟它並把該行傳給作者。",
       "showMinimapButton.label": "顯示小地圖按鈕",
-      "showMinimapButton.tooltip": "小地圖邊緣的按鈕：點擊開啟設定，拖曳可移動。插件收納選單入口不受影響。"
+      "showMinimapButton.tooltip": "小地圖邊緣的按鈕：點擊開啟設定，拖曳可移動。插件收納選單入口不受影響。",
+      "bgHeader": "警告背景",
+      "bgAlpha.label": "背景不透明度",
+      "bgAlpha.tooltip": "0% = 完全透明（無背景），100% = 完全不透明。高於 80% 時背景可能遮擋戰鬥畫面；低於 10% 時在明亮場景中警告文字可能難以看清。",
+      "bgR.label": "背景紅色",
+      "bgR.tooltip": "警告背景顏色的紅色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgG.label": "背景綠色",
+      "bgG.tooltip": "警告背景顏色的綠色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgB.label": "背景藍色",
+      "bgB.tooltip": "警告背景顏色的藍色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgColor.label": "背景顏色",
+      "bgColor.button": "選擇顏色",
+      "bgColor.tooltip": "開啟警告背景的顏色選擇器（包含不透明度）。明亮且接近不透明的背景可能遮擋視線，影響遊戲體驗。",
+      "bgImpact.blocking": "警告：背景接近完全不透明，可能遮擋戰鬥畫面。",
+      "bgImpact.invisible": "警告：背景接近完全透明，警告文字可能難以看清。",
+      "bgImpact.bright": "警告：背景顏色過亮，可能閃爍並沖淡警告文字。"
     },
     "warnings": {
       "range": "距離太遠 - 靠近目標",
@@ -58,7 +73,8 @@
       "reset": "已重設為預設值。",
       "langUsage": "用法：/rfa lang auto|en|zhCN|zhTW",
       "settingsFailed": "設定面板載入失敗：%s",
-      "minimap": "小地圖按鈕：%s。"
+      "minimap": "小地圖按鈕：%s。",
+      "bgUsage": "用法：/rfa bg <0-100 不透明度 | RRGGBB 顏色>"
     },
     "commands": {
       "title": "指令：",
@@ -72,7 +88,8 @@
       "onOff": "啟用／停用（目前 %s）",
       "debug": "將每條錯誤訊息印到聊天視窗（目前 %s）",
       "reset": "恢復預設值",
-      "minimap": "切換小地圖按鈕（目前 %s）"
+      "minimap": "切換小地圖按鈕（目前 %s）",
+      "bg": "背景不透明度/顏色"
     }
   },
   "detection": {

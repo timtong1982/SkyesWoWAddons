@@ -10,6 +10,7 @@ if type(target) ~= "table" then return end
 
 local strings = {
     ["commands.combat"] = "切换仅战斗中",
+    ["commands.debug"] = "打印诊断信息（设置、姓名板、目标仇恨）",
     ["commands.group"] = "切换仅组队时",
     ["commands.onOff"] = "启用/禁用",
     ["commands.openSettings"] = "打开设置",

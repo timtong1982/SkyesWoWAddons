@@ -1,4 +1,4 @@
-# Range & Facing Alert
+# <img src="icon.svg" width="40" alt=""> Range & Facing Alert
 
 Big centre-screen warning when an ability fails because of **range or
 facing** — so you see it instantly instead of reading the small red

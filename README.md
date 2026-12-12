@@ -17,8 +17,8 @@ as separate language-pack addons under [`locales/`](locales/).
 
 | Addon | What it does | Command |
 |---|---|---|
-| [RangeFacingAlert](RangeFacingAlert/) | Big centre-screen warning + sound when an ability fails because the target is too far, too close, you are facing the wrong way, or you must be behind it. Settings panel, minimap addon-compartment icon, only-in-combat on by default. | `/rfa` |
-| [TankAggroDisplay](TankAggroDisplay/) | Aggro state on every enemy nameplate: green shield + border = on you, secure; yellow = on you but close to losing it; red = not on you. Only-in-combat and only-in-group on by default. | `/tad` |
+| <img src="RangeFacingAlert/icon.svg" width="32" alt=""> [RangeFacingAlert](RangeFacingAlert/) | Big centre-screen warning + sound when an ability fails because the target is too far, too close, you are facing the wrong way, or you must be behind it. Settings panel, minimap addon-compartment icon, only-in-combat on by default. | `/rfa` |
+| <img src="TankAggroDisplay/icon.svg" width="32" alt=""> [TankAggroDisplay](TankAggroDisplay/) | Aggro state on every enemy nameplate: green shield + border = on you, secure; yellow = on you but close to losing it; red = not on you. Only-in-combat on by default. | `/tad` |
 | [SkyesWoWAddons_zhCN](locales/zhCN/) | Chinese (zhCN) language pack for the addons above. | — |
 | [dev/SkyeWoWProbe](dev/SkyeWoWProbe/) | Developer diagnostic: prints client build, locale, project ID and secret-value status. Not a gameplay addon. | `/skprobe` |
 

@@ -1,4 +1,4 @@
-# Tank Aggro Display
+# <img src="icon.svg" width="40" alt=""> Tank Aggro Display
 
 Shows, on every enemy nameplate, whether that enemy is actually on
 you — the question every tank asks mid-pull and can't answer from the

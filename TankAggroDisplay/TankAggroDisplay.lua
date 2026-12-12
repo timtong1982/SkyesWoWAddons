@@ -23,7 +23,7 @@ local PREFIX = "|cff66ccffTankAggro|r: "
 local defaults = {
     enabled = true,
     onlyInCombat = true,  -- only while fighting (default on)
-    onlyInGroup = true,   -- solo, everything targets you anyway
+    onlyInGroup = false,  -- off: solo testing must still show state
     showSecure = true,    -- green "secure" state; off = only warn
     showBorder = true,    -- colored border around the health bar
     iconSize = 20,
@@ -210,6 +210,12 @@ driver:SetScript("OnEvent", function(_, event, arg1)
         for k, v in pairs(defaults) do
             if db[k] == nil then db[k] = v end
         end
+        -- 0.2.1 migration: only-in-group used to default on, which made
+        -- the addon look dead when tested solo. Flip it off once.
+        if (db._v or 1) < 2 then
+            db.onlyInGroup = false
+            db._v = 2
+        end
         -- Settings registration waits for PLAYER_LOGIN so a language
         -- pack (loaded after us via OptionalDeps) can inject
         -- translations first and labels come out localized.
@@ -309,6 +315,34 @@ function TankAggroDisplay_OnAddonCompartmentLeave()
     GameTooltip:Hide()
 end
 
+-- /tad debug: why is nothing showing? Prints every gate and whether
+-- the threat answers are readable or secret (never prints secrets).
+local function PrintDebug()
+    local function yn(v) return v and "yes" or "no" end
+    local function describe(v)
+        if v == nil then return "nil" end
+        if not Readable(v) then return "SECRET" end
+        return tostring(v)
+    end
+    local plateCount = 0
+    for _ in pairs(plates) do plateCount = plateCount + 1 end
+    print(PREFIX .. "debug: enabled=" .. yn(db.enabled)
+        .. " onlyInCombat=" .. yn(db.onlyInCombat)
+        .. " onlyInGroup=" .. yn(db.onlyInGroup)
+        .. " plates=" .. plateCount)
+    print(PREFIX .. "playerCombat=" .. describe(UnitAffectingCombat and UnitAffectingCombat("player"))
+        .. " inGroup=" .. describe(IsInGroup and IsInGroup()))
+    if UnitExists and UnitExists("target") then
+        print(PREFIX .. "target: canAttack=" .. describe(UnitCanAttack and UnitCanAttack("player", "target"))
+            .. " inCombat=" .. describe(UnitAffectingCombat and UnitAffectingCombat("target"))
+            .. " threatStatus=" .. describe(UnitThreatSituation and UnitThreatSituation("player", "target"))
+            .. " targetingMe=" .. describe(UnitIsUnit and UnitIsUnit("targettarget", "player"))
+            .. " state=" .. tostring(ThreatState("target")))
+    else
+        print(PREFIX .. "target: none (target an enemy in combat, then /tad debug)")
+    end
+end
+
 local function PrintHelp()
     local function state(value)
         return T(value and "common.on" or "common.off")
@@ -320,6 +354,7 @@ local function PrintHelp()
         .. " (" .. state(db.onlyInCombat) .. ")")
     print("  /tad group          - " .. T("commands.group")
         .. " (" .. state(db.onlyInGroup) .. ")")
+    print("  /tad debug          - " .. T("commands.debug"))
     print("  /tad lang auto|en|zh")
     print("  /tad reset")
 end
@@ -349,6 +384,8 @@ SlashCmdList["TANKAGGRODISPLAY"] = function(msg)
         db.onlyInGroup = not db.onlyInGroup; UpdateAll()
         print(PREFIX .. string.format(T("messages.onlyInGroup"),
             T(db.onlyInGroup and "common.on" or "common.off")))
+    elseif cmd == "debug" then
+        PrintDebug()
     elseif cmd == "lang" and (rest == "auto" or rest == "en" or rest == "zh") then
         db.language = rest
         print(PREFIX .. string.format(T("messages.language"), rest))

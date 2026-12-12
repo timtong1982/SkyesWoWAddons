@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-11
+
+- Icon texture now ships as uncompressed TGA (RLE TGA can fail to
+  load in the client, leaving a blank compartment/addon-list icon).
+
 ## 0.3.0 — 2026-12-11
 
 - Moved into the **Skye's WoW Addons** monorepo.

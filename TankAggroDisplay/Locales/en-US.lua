@@ -4,6 +4,7 @@ local addonName, ns = ...
 
 ns.EnStrings = {
     ["commands.combat"] = "toggle only-in-combat",
+    ["commands.debug"] = "print diagnostics (settings, plates, target threat)",
     ["commands.group"] = "toggle only-in-group",
     ["commands.onOff"] = "enable/disable",
     ["commands.openSettings"] = "open settings",

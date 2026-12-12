@@ -2,7 +2,7 @@
 ## Title: Tank Aggro Display
 ## Notes: On enemy nameplates: green = on you, yellow = close to losing, red = not on you. /tad opens settings.
 ## Author: Skye
-## Version: 0.2.0
+## Version: 0.2.1
 ## Category: Combat
 ## IconTexture: Interface\AddOns\TankAggroDisplay\icon
 ## AddonCompartmentFunc: TankAggroDisplay_OnAddonCompartmentClick

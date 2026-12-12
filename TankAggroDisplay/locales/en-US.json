@@ -44,7 +44,8 @@
       "openSettings": "open settings",
       "onOff": "enable/disable",
       "combat": "toggle only-in-combat",
-      "group": "toggle only-in-group"
+      "group": "toggle only-in-group",
+      "debug": "print diagnostics (settings, plates, target threat)"
     }
   }
 }

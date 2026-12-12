@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-11
+
+- Only-in-group now defaults **off** (existing installs migrated):
+  with it on, solo testing showed nothing and the addon looked dead.
+- New `/tad debug`: prints settings gates, visible plate count, and
+  whether target threat answers are readable or secret.
+- Icon texture now ships as uncompressed TGA.
+
 ## 0.2.0 — 2026-12-11
 
 - Moved into the **Skye's WoW Addons** monorepo.

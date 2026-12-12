@@ -13,8 +13,11 @@ Checks:
      are exempt -- bundled translations live there, not in core code.
   4. Every file listed in each .toc exists; every .lua in an addon
      folder is listed in its .toc.
-  5. TOC Interface == 16001 and Version present for every addon
-     (cores and dev probe).
+  5. TOC lint: Interface == 16001; Title/Author/Version present,
+     Version strict X.Y.Z; TOC filename matches folder; no duplicate
+     file entries; Locales load before main Lua; SavedVariables and
+     AddonCompartment globals named in the TOC exist in the Lua;
+     IconTexture points at this addon and icon.svg exists.
   6. Lua syntax via luac/luac5.1 if available; skipped with a note
      otherwise (CI installs lua5.1).
   7. icon.svg exists for each released addon.
@@ -181,6 +184,46 @@ def check_tocs():
                      "expected 16001")
             if not meta.get("Version"):
                 fail(f"{rel}: no ## Version")
+            elif not re.fullmatch(r"\d+\.\d+\.\d+", meta["Version"]):
+                fail(f"{rel}: Version must be X.Y.Z, "
+                     f"got {meta['Version']!r}")
+            for field in ("Title", "Author"):
+                if not meta.get(field):
+                    fail(f"{rel}: no ## {field}")
+            if toc.stem != addon_dir.name:
+                fail(f"{rel}: TOC name must match folder "
+                     f"{addon_dir.name!r} (install folder = TOC name)")
+            if len(files) != len(set(files)):
+                fail(f"{rel}: duplicate file entries in TOC")
+            main_lua = f"{addon_dir.name}.lua"
+            if main_lua in files:
+                main_idx = files.index(main_lua)
+                for f in files[main_idx + 1:]:
+                    if f.startswith("Locales/"):
+                        fail(f"{rel}: {f} listed after {main_lua}; "
+                             "locales must load before main Lua")
+            lua_text = "\n".join(
+                (addon_dir / f).read_text(encoding="utf-8")
+                for f in files if f.endswith(".lua")
+                and (addon_dir / f).exists())
+            for var in re.split(r"[,\s]+", meta.get("SavedVariables", "")):
+                if var and var not in lua_text:
+                    fail(f"{rel}: SavedVariables {var} never used in Lua")
+            for field in ("AddonCompartmentFunc",
+                          "AddonCompartmentFuncOnEnter",
+                          "AddonCompartmentFuncOnLeave"):
+                fn = meta.get(field)
+                if fn and f"function {fn}" not in lua_text:
+                    fail(f"{rel}: {field} {fn} not defined as a "
+                         "global function in Lua")
+            icon = meta.get("IconTexture")
+            if icon:
+                expect = f"Interface\\AddOns\\{addon_dir.name}\\icon"
+                if icon != expect:
+                    fail(f"{rel}: IconTexture is {icon!r}, "
+                         f"expected {expect!r}")
+                if not (addon_dir / "icon.svg").exists():
+                    fail(f"{rel}: IconTexture set but icon.svg missing")
             for f in files:
                 if not (addon_dir / f).exists():
                     fail(f"{rel}: listed file missing on disk: {f}")

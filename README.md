@@ -87,6 +87,15 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   nothing. Pushing a `vX.Y.Z` tag manually also works; a manual
   Actions run releases the current `VERSION` if untagged, else
   produces artifacts only.
+- **VS Code:** open the repo folder and accept the recommended
+  extensions (`.vscode/extensions.json`: LuaLS + WoW API, TOC,
+  StyLua, Python, YAML). Format-on-save is on (StyLua for Lua);
+  tasks for build/validate/lint/zips are in `.vscode/tasks.json`
+  (Terminal → Run Task).
+- **Lint:** `luacheck RangeFacingAlert TankAggroDisplay dev`
+  (config `.luacheckrc`, WoW globals whitelisted; generated
+  `Locales/*.lua` excluded). CI runs luacheck + validate + luac on
+  every PR; warnings fail.
 - `python3 tools/validate.py` checks locale parity (en vs zh-CN vs
   zh-TW), generated-file freshness, TOC file lists, Interface/Version
   fields, and that no Chinese text leaked into core code or the

@@ -1,0 +1,12 @@
+{
+    "recommendations": [
+        "sumneko.lua",
+        "ketho.wow-api",
+        "stanzilla.vscode-wow-toc",
+        "johnnymorganz.stylua",
+        "ms-python.python",
+        "redhat.vscode-yaml",
+        "davidanson.vscode-markdownlint",
+        "editorconfig.editorconfig"
+    ]
+}

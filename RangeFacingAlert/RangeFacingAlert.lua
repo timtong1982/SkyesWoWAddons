@@ -117,10 +117,10 @@ local function Classify(message)
     if kind then return kind end
     local lower = string.lower(message)
     local patterns = ns.DetectionPatterns or {}
-    for _, kind in ipairs(FALLBACK_ORDER) do
-        for _, pattern in ipairs(patterns[kind] or {}) do
+    for _, fallbackKind in ipairs(FALLBACK_ORDER) do
+        for _, pattern in ipairs(patterns[fallbackKind] or {}) do
             if string.find(lower, pattern, 1, true) then
-                return kind
+                return fallbackKind
             end
         end
     end
@@ -312,13 +312,13 @@ function events:ADDON_LOADED(loaded)
     self:UnregisterEvent("ADDON_LOADED")
 end
 
-function events:PLAYER_LOGIN()
+function events.PLAYER_LOGIN()
     RegisterSettings()
     UpdateMinimapButton()
     print(PREFIX .. T("messages.loaded"))
 end
 
-function events:UI_ERROR_MESSAGE(messageType, message)
+function events.UI_ERROR_MESSAGE(_self, messageType, message)
     -- Modern clients pass (messageType, message); very old ones passed
     -- only the message. Handle both.
     if type(messageType) == "string" and message == nil then
@@ -541,7 +541,7 @@ function RangeFacingAlert_OnAddonCompartmentClick()
     OpenSettings()
 end
 
-function RangeFacingAlert_OnAddonCompartmentEnter(addonName, menuButtonFrame)
+function RangeFacingAlert_OnAddonCompartmentEnter(_addonName, menuButtonFrame)
     GameTooltip:SetOwner(menuButtonFrame or UIParent, "ANCHOR_LEFT")
     GameTooltip:SetText(T("settings.title"))
     GameTooltip:AddLine(T("compartment.tooltip"), 1, 1, 1)

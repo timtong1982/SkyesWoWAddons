@@ -1,0 +1,54 @@
+{
+    "tasks": [
+        {
+            "command": "python3 tools/build_locales.py",
+            "label": "Build locales",
+            "problemMatcher": [],
+            "type": "shell"
+        },
+        {
+            "command": "python3 tools/validate.py",
+            "group": {
+                "isDefault": true,
+                "kind": "test"
+            },
+            "label": "Validate",
+            "problemMatcher": [],
+            "type": "shell"
+        },
+        {
+            "command": "luacheck RangeFacingAlert TankAggroDisplay dev",
+            "group": "test",
+            "label": "Lint (luacheck)",
+            "problemMatcher": [],
+            "type": "shell"
+        },
+        {
+            "dependsOn": [
+                "Build locales",
+                "Validate",
+                "Lint (luacheck)"
+            ],
+            "dependsOrder": "sequence",
+            "group": {
+                "isDefault": true,
+                "kind": "build"
+            },
+            "label": "Build + validate + lint",
+            "problemMatcher": []
+        },
+        {
+            "command": "python3 tools/build_zips.py --out dist",
+            "label": "Build release zips",
+            "problemMatcher": [],
+            "type": "shell"
+        },
+        {
+            "command": "python3 tools/deploy_test.py all --dry-run",
+            "label": "Deploy test (dry run)",
+            "problemMatcher": [],
+            "type": "shell"
+        }
+    ],
+    "version": "2.0.0"
+}

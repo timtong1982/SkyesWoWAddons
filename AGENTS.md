@@ -4,6 +4,9 @@ Instructions for AI coding agents working in this repo.
 
 ## Skills
 
+- **Version bumping / releasing** (patch vs minor vs major, root
+  `VERSION`, `.toc` Versions): follow
+  `.agents/skills/version-bump/SKILL.md` (SemVer / npm principles).
 - **Locale / language work** (new language, new UI strings,
   translations, `locales/*.json`, `Locales/*.lua`, `ResolveLocale`,
   detection patterns): follow

@@ -1,0 +1,26 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Lua 5.1 (luac5.1)
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Validate repo
+        run: python3 tools/validate.py
+
+      - name: Lua syntax check (all addon .lua files)
+        run: |
+          find RangeFacingAlert TankAggroDisplay SkyesWoWAddons_zhCN dev \
+            -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p

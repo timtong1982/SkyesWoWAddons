@@ -14,7 +14,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT.parent
-ADDONS = ["RangeFacingAlert", "TankAggroDisplay", "SkyesWoWAddons_zhCN"]
+# Addon folder name -> repo-relative source directory. Language packs
+# live under locales/<clientLocale>/; the folder name (and zip name)
+# stays SkyesWoWAddons_<clientLocale> so in-game install is unchanged.
+ADDONS = {
+    "RangeFacingAlert": "RangeFacingAlert",
+    "TankAggroDisplay": "TankAggroDisplay",
+    "SkyesWoWAddons_zhCN": "locales/zhCN/SkyesWoWAddons_zhCN",
+}
 
 
 def toc_version(addon_dir):
@@ -27,8 +34,8 @@ def toc_version(addon_dir):
 
 
 def main():
-    for addon in ADDONS:
-        addon_dir = ROOT / addon
+    for addon, rel_dir in ADDONS.items():
+        addon_dir = ROOT / rel_dir
         version = toc_version(addon_dir)
         zip_path = OUT_DIR / f"{addon}-{version}.zip"
         files = sorted(
@@ -36,7 +43,9 @@ def main():
             if p.is_file() and (
                 p.suffix in (".toc", ".lua")
                 or p.name == "icon.tga")
-            and "locales" not in p.parts)
+            # Exclude the addon's own locales/ JSON source dir, but
+            # not language packs, which live under repo locales/<locale>/.
+            and p.relative_to(addon_dir).parts[0] != "locales")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
             for p in files:
                 z.write(p, f"{addon}/{p.relative_to(addon_dir)}")

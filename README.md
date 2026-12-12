@@ -1,8 +1,17 @@
-# Skye's WoW Addons
+<p align="center">
+  <img src="assets/skye.webp" width="180" alt="Skye">
+</p>
+
+<h1 align="center">Skye's WoW Addons</h1>
+
+<p align="center">
+  Addons for <b>World of Warcraft: Forever</b>, herded into order by Skye
+  the border collie — repo mascot and Bear Form tank's best friend.
+</p>
 
 Addons for **World of Warcraft: Forever** (Interface 16001), built for a
 Bear Form Druid tank. English is the base language; other languages ship
-as separate language-pack addons.
+as separate language-pack addons under [`locales/`](locales/).
 
 ## Addons
 
@@ -10,7 +19,7 @@ as separate language-pack addons.
 |---|---|---|
 | [RangeFacingAlert](RangeFacingAlert/) | Big centre-screen warning + sound when an ability fails because the target is too far, too close, you are facing the wrong way, or you must be behind it. Settings panel, minimap addon-compartment icon, only-in-combat on by default. | `/rfa` |
 | [TankAggroDisplay](TankAggroDisplay/) | Aggro state on every enemy nameplate: green shield + border = on you, secure; yellow = on you but close to losing it; red = not on you. Only-in-combat and only-in-group on by default. | `/tad` |
-| [SkyesWoWAddons_zhCN](SkyesWoWAddons_zhCN/) | Chinese (zhCN) language pack for the addons above. | — |
+| [SkyesWoWAddons_zhCN](locales/zhCN/SkyesWoWAddons_zhCN/) | Chinese (zhCN) language pack for the addons above. | — |
 | [dev/SkyeWoWProbe](dev/SkyeWoWProbe/) | Developer diagnostic: prints client build, locale, project ID and secret-value status. Not a gameplay addon. | `/skprobe` |
 
 ## Install
@@ -33,7 +42,8 @@ already included in the release zips.
 
 Core addons are English-only. To get another language, install the
 matching language-pack addon alongside them — for Chinese,
-**SkyesWoWAddons_zhCN**. The pack detects your client locale
+**SkyesWoWAddons_zhCN** (in [`locales/zhCN/`](locales/zhCN/)). The pack
+detects your client locale
 (`zhCN`/`zhTW`) and applies automatically; on other clients it does
 nothing. `/rfa lang auto|en|zh` and `/tad lang auto|en|zh` override:
 `en` forces English even with a pack installed, `zh` without the pack

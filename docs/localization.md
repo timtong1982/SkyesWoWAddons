@@ -10,9 +10,12 @@ locale.
   strings. Without a language pack they are fully English and fully
   functional on any client.
 - **Translations ship as separate language-pack addons**, one per
-  language, covering all core addons: e.g. `SkyesWoWAddons_zhCN`
-  contains the Chinese strings for both addons. A pack detects the
-  client locale and does nothing on clients it doesn't serve.
+  language, covering all core addons. Packs live under
+  `locales/<clientLocale>/` in this repo: e.g.
+  `locales/zhCN/SkyesWoWAddons_zhCN/` contains the Chinese strings for
+  both addons (the addon folder name stays `SkyesWoWAddons_zhCN`, so
+  in-game install is unchanged). A pack detects the client locale and
+  does nothing on clients it doesn't serve.
 - **JSON is the source of truth.** Each addon keeps its strings in
   `<Addon>/locales/<language>-<REGION>.json` (`en-US.json`,
   `zh-CN.json`, ...). WoW addons cannot read JSON at runtime — there is
@@ -62,7 +65,7 @@ locale.
 | Client locale (`GetLocale()`) | Locale file |
 |---|---|
 | `enUS`, `enGB` | `en-US` (base, in core) |
-| `zhCN` | `zh-CN` (via SkyesWoWAddons_zhCN) |
+| `zhCN` | `zh-CN` (via `locales/zhCN/SkyesWoWAddons_zhCN`) |
 | `zhTW` | falls back to `zh-CN` until a `zh-TW.json` exists |
 | anything else | `en-US` |
 
@@ -104,13 +107,16 @@ Example: German (`de-DE`).
 1. Add `locales/de-DE.json` to each addon as above
    (`meta.clientLocales: ["deDE"]`).
 2. Run `python3 tools/build_locales.py` — it creates
-   `SkyesWoWAddons_deDE/Locales/<Addon>.de-DE.lua` automatically.
-3. Create `SkyesWoWAddons_deDE/SkyesWoWAddons_deDE.toc` modeled on the
+   `locales/deDE/SkyesWoWAddons_deDE/Locales/<Addon>.de-DE.lua`
+   automatically.
+3. Create `locales/deDE/SkyesWoWAddons_deDE/SkyesWoWAddons_deDE.toc`
+   modeled on the
    zhCN pack's: `Interface: 16001`, a `Title`, `Version`,
    `OptionalDeps: RangeFacingAlert, TankAggroDisplay` (so the pack
    loads after the cores and can inject its strings), and the generated
    `Locales\*.lua` files in the file list.
-4. Add the pack to `tools/build_zips.py` and the README addon table.
+4. Add the pack to `tools/build_zips.py` (name -> `locales/deDE/SkyesWoWAddons_deDE`), write its README, and
+   add it to the root README addon table.
 5. `python3 tools/validate.py`, then commit everything.
 
 ## How injection works (for the curious)

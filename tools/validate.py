@@ -127,7 +127,7 @@ def check_generated_in_sync():
                  + result.stdout + result.stderr)
             return
         generated = sorted(
-            list(copy.glob("*/Locales/*.lua")))
+            list(copy.glob("**/Locales/*.lua")))
         stale = []
         for gen in generated:
             rel = gen.relative_to(copy)
@@ -138,7 +138,7 @@ def check_generated_in_sync():
                 stale.append(f"{rel} (differs from generated)")
         # Committed generated files the build no longer produces.
         gen_rels = {g.relative_to(copy) for g in generated}
-        for committed in sorted(ROOT.glob("*/Locales/*.lua")):
+        for committed in sorted(ROOT.glob("**/Locales/*.lua")):
             if committed.relative_to(ROOT) not in gen_rels:
                 stale.append(f"{committed.relative_to(ROOT)} "
                              "(committed but no longer generated)")

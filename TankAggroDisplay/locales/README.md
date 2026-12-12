@@ -4,7 +4,8 @@ Strings live here as JSON — the source of truth. WoW cannot read JSON at
 runtime, so `tools/build_locales.py` (repo root) converts these files
 into generated Lua: English UI + all-locale detection patterns into the
 core addon, other languages' UI strings into a language-pack addon
-(e.g. `SkyesWoWAddons_zhCN`). Never edit the generated Lua.
+(e.g. `locales/zhCN/SkyesWoWAddons_zhCN/` at the repo root).
+Never edit the generated Lua.
 
 Full guide: [docs/localization.md](../../docs/localization.md)
 

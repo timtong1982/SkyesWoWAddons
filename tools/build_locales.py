@@ -9,9 +9,10 @@ WoW addons cannot read JSON at runtime (no file I/O in the sandbox; the
                                   locales merged -> ns.DetectionPatterns
                                   (detection stays in core, works on any
                                   client with or without a language pack)
-  SkyesWoWAddons_<locale>/Locales/<Addon>.<locale>.lua
+  locales/<locale>/Locales/<Addon>.<locale>.lua
                                   translated UI strings, injected into the
                                   core addon's locale registry at load
+                                  (e.g. locales/zhCN/; build_zips.py packages it as SkyesWoWAddons_zhCN/ in the zip)
 
 Run after editing any locales/*.json, and commit JSON + generated Lua
 together. See docs/localization.md.
@@ -145,7 +146,8 @@ def main():
                     client_locales.append(extra_locale)
             guard = " and ".join(
                 f'locale ~= {lua_str(c)}' for c in client_locales) or "true"
-            pack_dir = ROOT / f"SkyesWoWAddons_{locale.replace('-', '')}"
+            pack_name = locale.replace("-", "")
+            pack_dir = ROOT / "locales" / pack_name
             write(pack_dir / "Locales" / f"{addon}.{locale}.lua",
                   HEADER.format(source=f"{addon}/locales/{locale}.json")
                   + f"-- Inject {locale} UI strings into {addon} if it is\n"

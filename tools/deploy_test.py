@@ -50,7 +50,7 @@ ALIASES = {
     "skyewowprobe": "SkyeWoWProbe",
 }
 # Retired folders --remove-legacy deletes: the old language pack and
-# the pre-0.7.0 unprefixed module folders (superseded by Skyes_*).
+# the pre-1.0.0 unprefixed module folders (superseded by Skyes_*).
 LEGACY_FOLDERS = ["SkyesWoWAddons_zhCN", "RangeFacingAlert",
                   "TankAggroDisplay"]
 

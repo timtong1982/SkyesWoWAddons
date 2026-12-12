@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 — 2026-12-12
+## 1.0.0 — 2026-12-12
 
 - First release of the **core addon**. Owns the shared shell for
   Skye's module addons: one mascot minimap button (named frame for

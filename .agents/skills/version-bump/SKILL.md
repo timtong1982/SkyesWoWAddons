@@ -58,7 +58,7 @@ changes, the addon change decides the bump; docs ride along.
   (core + both modules).
   It is the only thing that triggers a release.
 - Each addon's **`.toc` `## Version:`** is that addon's own version
-  and names its zip (`Skyes_RangeFacingAlert-0.7.0.zip`).
+  and names its zip (`Skyes_RangeFacingAlert-1.0.0.zip`).
 - Bump rule for a PR:
   1. Classify the change per addon (patch/minor/major, or none).
   2. Bump each **changed** addon's `.toc` Version by its own level,

@@ -733,7 +733,7 @@ end
 -- Public API for modules ---------------------------------------------------------
 
 Skyes_WoWAssistant = {
-    version = "0.7.0",
+    version = "1.0.0",
     RegisterModule = function(_, def) RegisterModule(def) end,
     OpenSettings = function(_, tabId) OpenSettings(tabId) end,
     Translate = function(_, ownerNs, key)

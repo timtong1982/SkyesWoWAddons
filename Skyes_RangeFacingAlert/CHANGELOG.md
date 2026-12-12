@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 — 2026-12-12
+## 1.0.0 — 2026-12-12
 
 - Now a **module of Skye's WoW Assistant**: folder renamed to
   `Skyes_RangeFacingAlert`, depends on the `Skyes_WoWAssistant` core

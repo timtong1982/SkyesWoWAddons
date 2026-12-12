@@ -2,7 +2,7 @@
 ## Title: Range & Facing Alert
 ## Notes: Big warning when an ability fails because the target is too far, too close, or you are facing the wrong way. Module of Skye's WoW Assistant; /rfa opens settings.
 ## Author: Skye
-## Version: 0.7.0
+## Version: 1.0.0
 ## Category: Combat
 ## Dependencies: Skyes_WoWAssistant
 ## X-Curse-Project-ID: 1870711

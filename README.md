@@ -38,7 +38,7 @@ whichever modules you want.
    match the `.toc` inside, e.g.
    `Interface\AddOns\Skyes_WoWAssistant\`,
    `Interface\AddOns\Skyes_RangeFacingAlert\`.
-   Upgrading from the pre-0.7.0 standalone addons: delete the old
+   Upgrading from the pre-1.0.0 standalone addons: delete the old
    `RangeFacingAlert` / `TankAggroDisplay` folders; module settings
    are preserved (SavedVariables names unchanged).
 3. Fully restart the client (new folders and `.toc` changes are only
@@ -92,7 +92,7 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   `tad` / `probe` to pick addons (modules pull in the core;
   `all` = core + both modules), `--wow-path <folder> --save`,
   `--build` (rebuild locales + icons first), `--watch` (redeploy on
-  every save), `--remove-legacy` (also deletes the pre-0.7.0
+  every save), `--remove-legacy` (also deletes the pre-1.0.0
   `RangeFacingAlert` / `TankAggroDisplay` folders), `--dry-run`.
 - `python3 tools/build_zips.py` builds the release zips
   (`--out dist` for CI).

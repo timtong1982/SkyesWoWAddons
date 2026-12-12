@@ -36,7 +36,7 @@ want; each module keeps its own SavedVariables and settings.
 Unzip `Skyes_WoWAssistant-<version>.zip` plus the module zips you
 want into `World of Warcraft\_forever_\Interface\AddOns\`, fully
 restart the client, enable on the character screen. Upgrading from
-the pre-0.7.0 standalone addons: delete the old `RangeFacingAlert`
+the pre-1.0.0 standalone addons: delete the old `RangeFacingAlert`
 and `TankAggroDisplay` folders (settings are preserved — module
 SavedVariables names are unchanged).
 

@@ -223,7 +223,20 @@ def check_icons():
             fail(f"{addon_dir.name}/icon.svg missing")
 
 
+def check_version_file():
+    path = ROOT / "VERSION"
+    if not path.exists():
+        fail("VERSION file missing")
+        return
+    value = path.read_text(encoding="utf-8").strip()
+    if re.fullmatch(r"\d+\.\d+\.\d+", value):
+        ok(f"VERSION {value} (merge to main auto-tags v{value} + releases)")
+    else:
+        fail(f"VERSION must be X.Y.Z, got {value!r}")
+
+
 def main():
+    check_version_file()
     check_locales()
     check_generated_in_sync()
     check_no_chinese_in_core()

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 — 2026-12-12
+## 0.5.1 — 2026-12-12
 
 - Warning **background opacity and color** settings: opacity slider
   (0% transparent – 100% solid, default 45% black as before), RGB

@@ -6,9 +6,10 @@ Windows and macOS, stdlib only (Python 3.9+). Copies only runtime files
 previous test copy. SavedVariables live elsewhere and are never touched.
 
 Examples:
-  python tools/deploy_test.py                  # auto-detect WoW, deploy both
-  python tools/deploy_test.py rfa              # just RangeFacingAlert
-  python tools/deploy_test.py all probe        # both addons + dev probe
+  python tools/deploy_test.py                  # auto-detect, core + modules
+  python tools/deploy_test.py rfa              # core + RangeFacingAlert module
+  python tools/deploy_test.py core             # just the core
+  python tools/deploy_test.py all probe        # core + modules + dev probe
   python tools/deploy_test.py --wow-path "D:\\World of Warcraft" --save
   python tools/deploy_test.py --watch          # redeploy on every change
   python tools/deploy_test.py --dry-run
@@ -29,20 +30,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / ".wow-deploy.local.json"
 
+CORE = "Skyes_WoWAssistant"
 ADDONS = {
-    "RangeFacingAlert": ROOT / "RangeFacingAlert",
-    "TankAggroDisplay": ROOT / "TankAggroDisplay",
+    CORE: ROOT / CORE,
+    "Skyes_RangeFacingAlert": ROOT / "Skyes_RangeFacingAlert",
+    "Skyes_TankAggroDisplay": ROOT / "Skyes_TankAggroDisplay",
     "SkyeWoWProbe": ROOT / "dev" / "SkyeWoWProbe",
 }
 ALIASES = {
-    "rfa": "RangeFacingAlert", "range": "RangeFacingAlert",
-    "rangefacingalert": "RangeFacingAlert",
-    "tad": "TankAggroDisplay", "tank": "TankAggroDisplay",
-    "tankaggrodisplay": "TankAggroDisplay",
+    "core": CORE, "assistant": CORE, "skye": CORE,
+    "skyes_wowassistant": CORE,
+    "rfa": "Skyes_RangeFacingAlert", "range": "Skyes_RangeFacingAlert",
+    "rangefacingalert": "Skyes_RangeFacingAlert",
+    "skyes_rangefacingalert": "Skyes_RangeFacingAlert",
+    "tad": "Skyes_TankAggroDisplay", "tank": "Skyes_TankAggroDisplay",
+    "tankaggrodisplay": "Skyes_TankAggroDisplay",
+    "skyes_tankaggrodisplay": "Skyes_TankAggroDisplay",
     "probe": "SkyeWoWProbe", "skyeprobe": "SkyeWoWProbe",
     "skyewowprobe": "SkyeWoWProbe",
 }
-LEGACY_PACK = "SkyesWoWAddons_zhCN"
+# Retired folders --remove-legacy deletes: the old language pack and
+# the pre-0.7.0 unprefixed module folders (superseded by Skyes_*).
+LEGACY_FOLDERS = ["SkyesWoWAddons_zhCN", "RangeFacingAlert",
+                  "TankAggroDisplay"]
 
 
 def runtime_files(addon_dir):
@@ -214,17 +224,18 @@ def deploy(names, addons_dir, args):
         addons_dir.mkdir(parents=True, exist_ok=True)
     for name in names:
         deploy_one(name, addons_dir, args.dry_run, args.force)
-    legacy = addons_dir / LEGACY_PACK
-    if legacy.exists():
+    for legacy_name in LEGACY_FOLDERS:
+        legacy = addons_dir / legacy_name
+        if not legacy.exists():
+            continue
         if args.remove_legacy:
             print(f"{'would remove' if args.dry_run else 'removing'} "
-                  f"legacy language pack {legacy}")
+                  f"legacy folder {legacy}")
             if not args.dry_run:
                 shutil.rmtree(legacy)
         else:
-            print(f"note: legacy {LEGACY_PACK} folder still installed -- "
-                  "locales are bundled now; delete it or pass "
-                  "--remove-legacy")
+            print(f"note: legacy {legacy_name} folder still installed "
+                  "-- superseded; delete it or pass --remove-legacy")
 
 
 def snapshot(names):
@@ -239,7 +250,8 @@ def main():
     ap = argparse.ArgumentParser(
         description="Deploy addons from this clone into local WoW for testing.")
     ap.add_argument("addons", nargs="*", default=["all"],
-                    help="all (default), rfa, tad, probe, or addon names")
+                    help="all (default: core + both modules), core, rfa, tad, "
+                    "probe, or addon names (modules pull in the core)")
     ap.add_argument("--wow-path", help="World of Warcraft folder "
                     "(or flavor / Interface / AddOns folder)")
     ap.add_argument("--addons-dir", help="Interface/AddOns folder directly")
@@ -257,7 +269,8 @@ def main():
     ap.add_argument("--watch", action="store_true",
                     help="keep running; redeploy whenever a file changes")
     ap.add_argument("--remove-legacy", action="store_true",
-                    help=f"delete the retired {LEGACY_PACK} folder")
+                    help="delete retired folders (SkyesWoWAddons_zhCN, "
+                    "RangeFacingAlert, TankAggroDisplay)")
     ap.add_argument("--dry-run", action="store_true",
                     help="print what would happen, copy nothing")
     ap.add_argument("--force", action="store_true",
@@ -268,12 +281,18 @@ def main():
     for token in args.addons:
         key = token.lower()
         if key == "all":
-            names += ["RangeFacingAlert", "TankAggroDisplay"]
+            names += [CORE, "Skyes_RangeFacingAlert",
+                      "Skyes_TankAggroDisplay"]
         elif key in ALIASES:
             names.append(ALIASES[key])
         else:
             sys.exit(f"error: unknown addon {token!r} "
-                     "(use all, rfa, tad, probe)")
+                     "(use all, core, rfa, tad, probe)")
+    # Modules depend on the core; deploying one without it would
+    # leave a broken install, so always pull the core in first.
+    if any(n.startswith("Skyes_") and n != CORE for n in names) \
+            and CORE not in names:
+        names.insert(0, CORE)
     names = list(dict.fromkeys(names))
 
     addons_dir = resolve_addons_dir(args)

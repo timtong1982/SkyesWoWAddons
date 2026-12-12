@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "clientLocales": [
+      "enUS",
+      "enGB"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "on",
+      "off": "off"
+    },
+    "settings": {
+      "title": "Skye's WoW Assistant",
+      "general": "General",
+      "language.label": "Language",
+      "language.tooltip": "UI language for Skye's WoW Assistant and all its modules. Auto follows the client locale.",
+      "language.auto": "Auto (client)",
+      "language.en": "English",
+      "language.zhCN": "Simplified Chinese",
+      "language.zhTW": "Traditional Chinese",
+      "showMinimapButton.label": "Show minimap button",
+      "showMinimapButton.tooltip": "One mascot button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way.",
+      "modulesHeader": "Modules",
+      "moduleEnabled.tooltip": "Enable or disable this module. Its own settings are on its tab.",
+      "noModules": "No modules installed. Install Skyes_RangeFacingAlert and/or Skyes_TankAggroDisplay; they appear here as tabs.",
+      "openButton.label": "Settings",
+      "openButton.button": "Open settings",
+      "openButton.tooltip": "Open the Skye's WoW Assistant tabbed settings window."
+    },
+    "compartment": {
+      "tooltip": "Click to open settings. /skye rfa or /skye tad jumps to a module tab."
+    },
+    "messages": {
+      "loaded": "loaded. /skye opens settings.",
+      "langUsage": "usage: /skye lang auto|en|zhCN|zhTW",
+      "language": "language = %s",
+      "minimap": "minimap button %s.",
+      "moduleState": "%s %s.",
+      "unknownModule": "unknown module %s (try /skye help).",
+      "settingsFailed": "settings registration failed: %s"
+    },
+    "commands": {
+      "title": "commands:",
+      "openSettings": "open settings (General tab)",
+      "module": "open that module's settings tab",
+      "lang": "UI language for core + modules",
+      "minimap": "toggle minimap button (now %s)",
+      "help": "list commands"
+    }
+  }
+}

@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Render icon.png (512) + icon.tga (256) for each addon from the vector
-designs in their icon.svg files. Pure Pillow, supersampled 4x.
+"""Render icon.png (512) + icon.tga (256) for each addon. Pure Pillow,
+supersampled 4x.
 
-Both icons are circular-safe: the minimap addon compartment masks icons
-into a circle, so the design lives inside a gold ring on a full-bleed
-background. Binaries are gitignored; release zips carry icon.tga.
+Module icons are drawn from the vector designs in their icon.svg
+files. The core icon is the border-collie mascot: assets/skye.webp
+head-cropped, circular-masked, gold ring (no icon.svg -- the webp is
+the source of truth, documented in Skyes_WoWAssistant/README.md).
+
+All icons are circular-safe: the minimap addon compartment masks
+icons into a circle, so the design lives inside a gold ring on a
+full-bleed background. Binaries are gitignored; release zips carry
+icon.tga.
 """
 import math
 from pathlib import Path
@@ -97,9 +103,27 @@ def tank_aggro_display():
     return img
 
 
+def wo_w_assistant():
+    """Border-collie mascot head crop from assets/skye.webp, circular
+    mask + gold ring so it reads at minimap-button size."""
+    src = Image.open(ROOT / "assets" / "skye.webp").convert("RGBA")
+    # Head crop (source is 1600x1600, head centred upper-middle).
+    crop = src.crop((470, 80, 1330, 940)).resize((W, W), Image.LANCZOS)
+    img = Image.new("RGBA", (W, W), (20, 16, 12, 255))
+    mask = Image.new("L", (W, W), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse([8 * S, 8 * S, 504 * S, 504 * S], fill=255)
+    img.paste(crop, (0, 0), mask)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([8 * S, 8 * S, 504 * S, 504 * S],
+              outline=c("#c9973f"), width=12 * S)
+    return img
+
+
 ADDONS = {
-    "RangeFacingAlert": range_facing_alert,
-    "TankAggroDisplay": tank_aggro_display,
+    "Skyes_WoWAssistant": wo_w_assistant,
+    "Skyes_RangeFacingAlert": range_facing_alert,
+    "Skyes_TankAggroDisplay": tank_aggro_display,
 }
 
 

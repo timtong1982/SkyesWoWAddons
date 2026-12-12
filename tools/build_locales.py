@@ -3,8 +3,8 @@
 
 WoW addons cannot read JSON at runtime (no file I/O in the sandbox; the
 .toc is the only loader), so this script converts the JSON into Lua.
-ALL supported locales are bundled inside each core addon -- there is no
-separate language-pack addon:
+ALL supported locales are bundled inside each addon (core +
+modules) -- there is no separate language-pack addon:
 
   <Addon>/Locales/en-US.lua       English UI strings
                                   -> ns.Locales["enUS"] (+ ns.EnStrings)
@@ -16,8 +16,8 @@ separate language-pack addon:
                                   locales merged -> ns.DetectionPatterns
 
 Generated files only register their string table; which locale is used
-is decided at runtime in the core addon from GetLocale() (or the
-user's /lang override). See docs/localization.md.
+is decided at runtime by the Skyes_WoWAssistant core from
+GetLocale() (or the user's /lang override, shared by all modules). See docs/localization.md.
 
 Run after editing any locales/*.json, and commit JSON + generated Lua
 together.

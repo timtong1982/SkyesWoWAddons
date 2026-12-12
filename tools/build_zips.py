@@ -15,12 +15,14 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Addon folder name -> repo-relative source directory. All supported
-# locales (en, zhCN, zhTW) are bundled inside each core addon; there
-# is no separate language-pack addon/zip.
+# Addon folder name -> repo-relative source directory: the core
+# (Skyes_WoWAssistant) plus its two module addons, three zips total.
+# All supported locales (en, zhCN, zhTW) are bundled inside each
+# addon; there is no separate language-pack addon/zip.
 ADDONS = {
-    "RangeFacingAlert": "RangeFacingAlert",
-    "TankAggroDisplay": "TankAggroDisplay",
+    "Skyes_WoWAssistant": "Skyes_WoWAssistant",
+    "Skyes_RangeFacingAlert": "Skyes_RangeFacingAlert",
+    "Skyes_TankAggroDisplay": "Skyes_TankAggroDisplay",
 }
 
 

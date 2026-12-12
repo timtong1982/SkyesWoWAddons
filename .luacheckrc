@@ -1,5 +1,5 @@
 -- Luacheck config for SkyesWoWAddons (WoW Forever, Lua 5.1).
--- Run: luacheck RangeFacingAlert TankAggroDisplay dev
+-- Run: luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev
 -- CI runs the same command; warnings fail the build.
 -- Generated Locales/*.lua are excluded (build_locales.py output).
 
@@ -23,7 +23,6 @@ read_globals = {
     "ColorPickerFrame",
     "CreateFrame",
     "CreateSettingsButtonInitializer",
-    "CreateSettingsListSectionHeaderInitializer",
     "GameFontNormal",
     "GameFontNormalLarge",
     "GameTooltip",
@@ -32,11 +31,10 @@ read_globals = {
     "GetGameMessageInfo",
     "GetLocale",
     "GetTime",
-    "LibStub",
     "IsInGroup",
+    "IsMouseButtonDown",
     "IsInRaid",
     "Minimap",
-    "MinimalSliderWithSteppersMixin",
     "PlaySound",
     "SOUNDKIT",
     "Settings",
@@ -49,6 +47,7 @@ read_globals = {
     "UnitIsUnit",
     "UnitName",
     "UnitThreatSituation",
+    UISpecialFrames = { read_only = false, other_fields = true },
     "WOW_PROJECT_CAMELOT",
     "WOW_PROJECT_ID",
     "canaccessvalue",
@@ -60,19 +59,19 @@ read_globals = {
 globals = {
     SlashCmdList = { read_only = false, other_fields = true },
     SkyeWoWProbeDB = { read_only = false },
+    Skyes_WoWAssistant = { read_only = false, other_fields = true },
+    Skyes_WoWAssistantDB = { read_only = false },
     RangeFacingAlertDB = { read_only = false },
     TankAggroDisplayDB = { read_only = false },
     "SLASH_RANGEFACINGALERT1",
-    "SLASH_TANKAGGRODISPLAY2",
+    "SLASH_SKYEWOWASSISTANT1",
     "SLASH_SKYEWOWPROBE1",
     "SLASH_TANKAGGRODISPLAY1",
-    "RangeFacingAlert_OnAddonCompartmentClick",
-    "RangeFacingAlert_OnAddonCompartmentEnter",
-    "RangeFacingAlert_OnAddonCompartmentLeave",
-    "TankAggroDisplay_OnAddonCompartmentClick",
-    "TankAggroDisplay_OnAddonCompartmentEnter",
-    "TankAggroDisplay_OnAddonCompartmentLeave",
+    "SLASH_TANKAGGRODISPLAY2",
+    "Skyes_WoWAssistant_OnAddonCompartmentClick",
+    "Skyes_WoWAssistant_OnAddonCompartmentEnter",
+    "Skyes_WoWAssistant_OnAddonCompartmentLeave",
 }
 
--- Blizzard global strings read via _G[...] in RangeFacingAlert are
+-- Blizzard global strings read via _G[...] in Skyes_RangeFacingAlert are
 -- accessed dynamically, so they need no entries here.

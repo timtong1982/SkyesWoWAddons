@@ -48,6 +48,25 @@
             "label": "Deploy test (dry run)",
             "problemMatcher": [],
             "type": "shell"
+        },
+        {
+            "label": "Env setup",
+            "type": "shell",
+            "command": "./env-setup.sh",
+            "windows": {
+                "command": ".\\env-setup.ps1"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Build + validate (script)",
+            "type": "shell",
+            "command": "./build-validate.sh --require-lint",
+            "windows": {
+                "command": ".\\build-validate.ps1 --require-lint"
+            },
+            "group": "build",
+            "problemMatcher": []
         }
     ],
     "version": "2.0.0"

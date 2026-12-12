@@ -25,11 +25,12 @@ All must pass before opening/updating a PR. Docs/skills/CI-only
 changes still run `validate.py` (cheap) but need no locale build,
 luacheck, or zips.
 
-Installs (once): Python 3 stdlib only for tools/. Luacheck:
-`brew install luacheck` (macOS), `sudo apt install luacheck lua5.1`
-(Debian/Ubuntu), or `luarocks install luacheck`. StyLua:
-`brew install stylua` / `cargo install stylua`, or the VS Code
-extension `johnnymorganz.stylua`.
+Installs (once): run `./env-setup.sh` (macOS) or `.\env-setup.ps1`
+(Windows) — installs Python 3, Pillow, Lua 5.1, luacheck, StyLua
+and smoke-tests. `--check`/`-Check` reports missing tools without
+installing. The one-command local run is `./build-validate.sh` /
+`.\build-validate.ps1` (add `--zips`, `--require-lint`,
+`--deploy-dry-run` as needed); it wraps the sequence above.
 
 ## Lint rules agents must follow (luacheck)
 

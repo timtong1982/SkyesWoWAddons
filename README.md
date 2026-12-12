@@ -87,6 +87,13 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   nothing. Pushing a `vX.Y.Z` tag manually also works; a manual
   Actions run releases the current `VERSION` if untagged, else
   produces artifacts only.
+- **First time on a machine:** `./env-setup.sh` (macOS) or
+  `.\env-setup.ps1` (Windows) installs Python 3, Pillow, Lua 5.1,
+  luacheck and StyLua, then smoke-tests with a full build +
+  validation. `--check` / `-Check` only reports what's missing.
+- **Local build + validation:** `./build-validate.sh` or
+  `.\build-validate.ps1` (same checks as CI: build locales,
+  validate, luacheck, luac; `--zips` also builds release zips).
 - **VS Code:** open the repo folder and accept the recommended
   extensions (`.vscode/extensions.json`: LuaLS + WoW API, TOC,
   StyLua, Python, YAML). Format-on-save is on (StyLua for Lua);

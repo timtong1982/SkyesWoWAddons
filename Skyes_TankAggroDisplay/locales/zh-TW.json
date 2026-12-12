@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "locale": "zh-TW",
+    "clientLocales": [
+      "zhTW"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "開",
+      "off": "關"
+    },
+    "settings": {
+      "title": "坦克仇恨顯示",
+      "enabled.label": "啟用",
+      "enabled.tooltip": "在敵方姓名板上顯示仇恨狀態。",
+      "onlyInCombat.label": "僅限戰鬥中",
+      "onlyInCombat.tooltip": "僅在戰鬥中顯示。",
+      "onlyInGroup.label": "僅限隊伍中",
+      "onlyInGroup.tooltip": "單人時所有敵人本來就會攻擊你，因此隱藏指示圖示。",
+      "showSecure.label": "安全時顯示綠色",
+      "showSecure.tooltip": "敵人穩定攻擊你時顯示綠色盾牌。關閉後只顯示黃／紅警告。",
+      "showBorder.label": "彩色邊框",
+      "showBorder.tooltip": "在敵方血條周圍繪製彩色邊框。",
+      "iconSize.label": "圖示大小",
+      "iconSize.tooltip": "盾牌／警告圖示的大小。"
+    },
+    "messages": {
+      "settingsUnavailable": "設定面板無法使用，請使用 /tad help。",
+      "enabled": "已啟用。",
+      "disabled": "已停用。",
+      "onlyInCombat": "僅限戰鬥中：%s。",
+      "onlyInGroup": "僅限隊伍中：%s。",
+      "language": "語言 = %s",
+      "reset": "設定已重設。",
+      "langUsage": "用法：/tad lang auto|en|zhCN|zhTW",
+      "minimap": "小地圖按鈕：%s。"
+    },
+    "commands": {
+      "title": "指令：",
+      "openSettings": "開啟設定",
+      "onOff": "啟用／停用",
+      "combat": "切換僅限戰鬥中",
+      "group": "切換僅限隊伍中",
+      "debug": "印出診斷資訊（設定、姓名板、目標仇恨）",
+      "minimap": "切換小地圖按鈕"
+    }
+  }
+}

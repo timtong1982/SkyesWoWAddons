@@ -17,10 +17,14 @@ Checks:
      Version strict X.Y.Z; TOC filename matches folder; no duplicate
      file entries; Locales load before main Lua; SavedVariables and
      AddonCompartment globals named in the TOC exist in the Lua;
-     IconTexture points at this addon and icon.svg exists.
+     IconTexture points at this addon and an icon source exists
+     (icon.svg, or assets/skye.webp for the mascot core);
+     Dependencies name real sibling addon folders;
+     X-Curse-Project-ID, when present, is numeric.
   6. Lua syntax via luac/luac5.1 if available; skipped with a note
      otherwise (CI installs lua5.1).
-  7. icon.svg exists for each released addon.
+  7. Icon source exists for each released addon (icon.svg, or the
+     mascot assets/skye.webp for Skyes_WoWAssistant).
 """
 import json
 import re
@@ -222,8 +226,17 @@ def check_tocs():
                 if icon != expect:
                     fail(f"{rel}: IconTexture is {icon!r}, "
                          f"expected {expect!r}")
-                if not (addon_dir / "icon.svg").exists():
-                    fail(f"{rel}: IconTexture set but icon.svg missing")
+                if not icon_source(addon_dir):
+                    fail(f"{rel}: IconTexture set but no icon source "
+                         "(icon.svg, or assets/skye.webp for the core)")
+            for dep in re.split(r"[,\s]+", meta.get("Dependencies", "")):
+                if dep and not (ROOT / dep / f"{dep}.toc").exists():
+                    fail(f"{rel}: Dependencies {dep!r} is not a sibling "
+                         "addon folder with a matching .toc")
+            curse_id = meta.get("X-Curse-Project-ID")
+            if curse_id is not None and not curse_id.isdigit():
+                fail(f"{rel}: X-Curse-Project-ID must be numeric, "
+                     f"got {curse_id!r}")
             for f in files:
                 if not (addon_dir / f).exists():
                     fail(f"{rel}: listed file missing on disk: {f}")
@@ -258,12 +271,26 @@ def check_lua_syntax():
         ok(f"Lua syntax ({luac}): {len(lua_files)} files parse")
 
 
+def icon_source(addon_dir):
+    """Icon source of truth: icon.svg, except the core whose mascot
+    icon is rendered from assets/skye.webp by tools/make_icons.py."""
+    if (addon_dir / "icon.svg").exists():
+        return addon_dir / "icon.svg"
+    if addon_dir.name == "Skyes_WoWAssistant" \
+            and (ROOT / "assets" / "skye.webp").exists():
+        return ROOT / "assets" / "skye.webp"
+    return None
+
+
 def check_icons():
     for addon_dir in core_addons():
-        if (addon_dir / "icon.svg").exists():
-            ok(f"{addon_dir.name}/icon.svg exists")
+        source = icon_source(addon_dir)
+        if source:
+            ok(f"{addon_dir.name} icon source: "
+               f"{source.relative_to(ROOT)}")
         else:
-            fail(f"{addon_dir.name}/icon.svg missing")
+            fail(f"{addon_dir.name}: no icon source (icon.svg, or "
+                 "assets/skye.webp for the core)")
 
 
 def check_version_file():

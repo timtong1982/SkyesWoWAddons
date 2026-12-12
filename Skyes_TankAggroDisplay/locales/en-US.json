@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "clientLocales": [
+      "enUS",
+      "enGB"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "on",
+      "off": "off"
+    },
+    "settings": {
+      "title": "Tank Aggro Display",
+      "enabled.label": "Enabled",
+      "enabled.tooltip": "Show aggro state on enemy nameplates.",
+      "onlyInCombat.label": "Only in combat",
+      "onlyInCombat.tooltip": "Only show while you are fighting.",
+      "onlyInGroup.label": "Only in a group",
+      "onlyInGroup.tooltip": "Solo, everything targets you anyway; hide the indicator.",
+      "showSecure.label": "Show green when secure",
+      "showSecure.tooltip": "Green shield when the enemy is securely on you. Off = only yellow/red warnings.",
+      "showBorder.label": "Colored border",
+      "showBorder.tooltip": "Draw a colored border around the enemy health bar.",
+      "iconSize.label": "Icon size",
+      "iconSize.tooltip": "Size of the shield / warning icon."
+    },
+    "messages": {
+      "settingsUnavailable": "settings panel unavailable; use /tad help.",
+      "enabled": "enabled.",
+      "disabled": "disabled.",
+      "onlyInCombat": "only in combat %s.",
+      "onlyInGroup": "only in group %s.",
+      "language": "language = %s",
+      "reset": "settings reset.",
+      "langUsage": "usage: /tad lang auto|en|zhCN|zhTW",
+      "minimap": "minimap button %s."
+    },
+    "commands": {
+      "title": "commands:",
+      "openSettings": "open settings",
+      "onOff": "enable/disable",
+      "combat": "toggle only-in-combat",
+      "group": "toggle only-in-group",
+      "debug": "print diagnostics (settings, plates, target threat)",
+      "minimap": "toggle minimap button"
+    }
+  }
+}

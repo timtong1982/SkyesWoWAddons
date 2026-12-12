@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Tank Aggro Display
+## Notes: On enemy nameplates: green = on you, yellow = close to losing, red = not on you. Module of Skye's WoW Assistant; /tad opens settings.
+## Author: Skye
+## Version: 1.0.0
+## Category: Combat
+## Dependencies: Skyes_WoWAssistant
+## X-Curse-Project-ID: 1870720
+## IconTexture: Interface\AddOns\Skyes_TankAggroDisplay\icon
+## SavedVariables: TankAggroDisplayDB
+
+Locales\en-US.lua
+Locales\zh-CN.lua
+Locales\zh-TW.lua
+Skyes_TankAggroDisplay.lua

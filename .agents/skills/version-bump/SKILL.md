@@ -54,10 +54,11 @@ changes, the addon change decides the bump; docs ride along.
 
 - Root **`VERSION`** (`X.Y.Z`, one line) is the **repo release
   version**. Merging a PR that changes it to `main` auto-tags
-  `vX.Y.Z` and publishes a GitHub Release with both addon zips.
+  `vX.Y.Z` and publishes a GitHub Release with all three zips
+  (core + both modules).
   It is the only thing that triggers a release.
 - Each addon's **`.toc` `## Version:`** is that addon's own version
-  and names its zip (`RangeFacingAlert-0.5.1.zip`).
+  and names its zip (`Skyes_RangeFacingAlert-1.0.0.zip`).
 - Bump rule for a PR:
   1. Classify the change per addon (patch/minor/major, or none).
   2. Bump each **changed** addon's `.toc` Version by its own level,
@@ -103,7 +104,7 @@ changes, the addon change decides the bump; docs ride along.
 - Background opacity/color settings added, defaults unchanged
   → MINOR. (Shipped as 0.5.1 only because the 0.5.0 tag was already
   used by a trial release; do not copy that as precedent.)
-- TankAggroDisplay overlay not showing solo due to a default
+- TankAggro overlay not showing solo due to a default
   → PATCH (fix), unless the fix changes defaults for existing users
   in a way they'd notice → then MINOR and call it out.
 - New zhTW locale → MINOR. Fixing one zhTW string → PATCH.

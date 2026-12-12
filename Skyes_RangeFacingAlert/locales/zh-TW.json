@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "locale": "zh-TW",
+    "clientLocales": [
+      "zhTW"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "開",
+      "off": "關"
+    },
+    "settings": {
+      "title": "距離與方向警告",
+      "enabled.label": "啟用",
+      "enabled.tooltip": "技能因距離或方向失敗時顯示警告。",
+      "onlyInCombat.label": "僅限戰鬥中",
+      "onlyInCombat.tooltip": "僅在戰鬥中警告。離開戰鬥時的失敗（例如開怪距離不夠）不會提示。",
+      "sound.label": "播放音效",
+      "sound.tooltip": "警告時播放音效（有間隔限制，不會連續響起）。",
+      "showRange.label": "警告：距離太遠",
+      "showRange.tooltip": "目標超出距離。",
+      "showFacing.label": "警告：方向不對",
+      "showFacing.tooltip": "面向錯誤的方向／目標必須在你面前。",
+      "showClose.label": "警告：距離太近",
+      "showClose.tooltip": "目標太近（例如野性衝鋒的最小距離）。",
+      "showBehind.label": "警告：位置不對",
+      "showBehind.tooltip": "必須在目標背後。",
+      "size.label": "文字大小",
+      "size.tooltip": "警告文字大小。",
+      "duration.label": "顯示時間（秒）",
+      "duration.tooltip": "警告停留的時間。",
+      "debug.label": "除錯：印出錯誤訊息",
+      "debug.tooltip": "將每條介面錯誤訊息印到聊天視窗。如果某次失敗沒有觸發警告，請開啟它並把該行傳給作者。",
+      "bgHeader": "警告背景",
+      "bgAlpha.label": "背景不透明度",
+      "bgAlpha.tooltip": "0% = 完全透明（無背景），100% = 完全不透明。高於 80% 時背景可能遮擋戰鬥畫面；低於 10% 時在明亮場景中警告文字可能難以看清。",
+      "bgR.label": "背景紅色",
+      "bgR.tooltip": "警告背景顏色的紅色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgG.label": "背景綠色",
+      "bgG.tooltip": "警告背景顏色的綠色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgB.label": "背景藍色",
+      "bgB.tooltip": "警告背景顏色的藍色通道。明亮顏色在高不透明度下可能閃爍並沖淡警告文字。",
+      "bgColor.label": "背景顏色",
+      "bgColor.button": "選擇顏色",
+      "bgColor.tooltip": "開啟警告背景的顏色選擇器（包含不透明度）。明亮且接近不透明的背景可能遮擋視線，影響遊戲體驗。",
+      "bgImpact.blocking": "警告：背景接近完全不透明，可能遮擋戰鬥畫面。",
+      "bgImpact.invisible": "警告：背景接近完全透明，警告文字可能難以看清。",
+      "bgImpact.bright": "警告：背景顏色過亮，可能閃爍並沖淡警告文字。"
+    },
+    "warnings": {
+      "range": "距離太遠 - 靠近目標",
+      "facing": "方向不對 - 面對目標",
+      "close": "距離太近 - 後退一點",
+      "behind": "位置不對 - 繞到背後",
+      "drag": "拖曳我到合適的位置，然後輸入 /rfa lock"
+    },
+    "messages": {
+      "loaded": "已載入。技能因距離／方向失敗時會以大字警告。輸入 /rfa 查看指令。",
+      "locked": "已鎖定。",
+      "sizeRange": "文字大小必須介於 24-72 之間。",
+      "onlyInCombat": "僅限戰鬥中：%s。",
+      "sound": "音效：%s。",
+      "on": "已開啟。",
+      "off": "已關閉。",
+      "debugOn": "除錯已開啟 - 每條介面錯誤都會印到聊天視窗。",
+      "debugOff": "除錯已關閉。",
+      "reset": "已重設為預設值。",
+      "langUsage": "用法：/rfa lang auto|en|zhCN|zhTW",
+      "settingsFailed": "設定面板載入失敗：%s",
+      "minimap": "小地圖按鈕：%s。",
+      "bgUsage": "用法：/rfa bg <0-100 不透明度 | RRGGBB 顏色>"
+    },
+    "commands": {
+      "title": "指令：",
+      "openSettings": "開啟設定",
+      "test": "預覽警告",
+      "lang": "警告語言",
+      "combat": "切換僅限戰鬥中（目前 %s）",
+      "unlock": "移動警告位置",
+      "size": "文字大小（目前 %s）",
+      "sound": "切換音效（目前 %s）",
+      "onOff": "啟用／停用（目前 %s）",
+      "debug": "將每條錯誤訊息印到聊天視窗（目前 %s）",
+      "reset": "恢復預設值",
+      "minimap": "切換小地圖按鈕（目前 %s）",
+      "bg": "背景不透明度/顏色"
+    }
+  },
+  "detection": {
+    "close": [
+      "目標太近",
+      "距離太近",
+      "太近了"
+    ],
+    "facing": [
+      "面向錯誤",
+      "錯誤的方向",
+      "方向不對",
+      "必須在你面前",
+      "在你面前",
+      "背對"
+    ],
+    "behind": [
+      "目標背後",
+      "目標的背後",
+      "在你背後",
+      "在你的背後"
+    ],
+    "range": [
+      "超出範圍",
+      "超出射程",
+      "距離太遠",
+      "不在射程",
+      "射程之外",
+      "不在範圍內",
+      "太遠了"
+    ]
+  }
+}

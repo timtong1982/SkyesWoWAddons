@@ -17,7 +17,7 @@ From the repo root, in order:
 ```sh
 python3 tools/build_locales.py   # only if locales/*.json changed
 python3 tools/validate.py        # parity, generated sync, TOC lint
-luacheck RangeFacingAlert TankAggroDisplay dev
+luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev
 python3 tools/build_zips.py --out dist   # if addon files changed
 ```
 
@@ -62,7 +62,8 @@ StyLua for Lua (`.stylua.toml`: 4 spaces, double quotes, width 100),
 built-in formatters for JSON/YAML/Python. Agents editing without
 VS Code must match that style manually — 4-space indent, double
 quotes, trailing commas in multi-line tables where StyLua puts them —
-and run `stylua RangeFacingAlert TankAggroDisplay dev` if available
+and run `stylua Skyes_WoWAssistant Skyes_RangeFacingAlert
+Skyes_TankAggroDisplay dev` if available
 before pushing. Do not reformat generated `Locales/*.lua` by hand;
 regenerate via `build_locales.py`.
 
@@ -79,8 +80,11 @@ regenerate via `build_locales.py`.
   entries; `Locales\*.lua` listed before main Lua; every listed file
   exists and every `.lua` is listed; `SavedVariables` and
   `AddonCompartmentFunc*` globals actually defined in Lua;
-  `IconTexture` = `Interface\AddOns\<Addon>\icon` with `icon.svg`
-  present. Fix the TOC or the Lua so they agree — TOC changes need a
+  `IconTexture` = `Interface\AddOns\<Addon>\icon` with an icon
+  source present (`icon.svg`, or `assets/skye.webp` for the core);
+  `Dependencies` name real sibling addons; `X-Curse-Project-ID`
+  numeric when present. Fix the TOC or the Lua so they agree — TOC
+  changes need a
   full client restart to test in game.
 - **VERSION** must be strict `X.Y.Z` (see version-bump skill for
   when to change it; docs/tooling PRs do not bump).

@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Skye's WoW Assistant
+## Notes: Shared core for Skye's module addons: one mascot minimap button, tabbed settings, shared language. /skye opens settings.
+## Author: Skye
+## Version: 1.0.0
+## Category: Combat
+## IconTexture: Interface\AddOns\Skyes_WoWAssistant\icon
+## AddonCompartmentFunc: Skyes_WoWAssistant_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Skyes_WoWAssistant_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Skyes_WoWAssistant_OnAddonCompartmentLeave
+## SavedVariables: Skyes_WoWAssistantDB
+
+Locales\en-US.lua
+Locales\zh-CN.lua
+Locales\zh-TW.lua
+Skyes_WoWAssistant.lua

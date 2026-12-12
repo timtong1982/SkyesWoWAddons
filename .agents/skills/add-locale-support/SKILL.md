@@ -28,8 +28,9 @@ executable checklist; where they disagree, the code in
    generated files.
 7. Supported today: `en-US` (base/fallback), `zh-CN` (client `zhCN`),
    `zh-TW` (client `zhTW`, Taiwan terminology). Runtime resolves via
-   `GetLocale()`; manual override `/rfa lang …` / `/tad lang …`,
-   `auto` default, legacy `zh` = `zhCN`.
+   `GetLocale()`; manual override `/skye lang …` (module `/rfa lang`
+   / `/tad lang` set the same core setting), `auto` default,
+   legacy `zh` = `zhCN`.
 
 ## Workflow A — add/change a UI string (existing locales)
 
@@ -59,7 +60,8 @@ Example uses `de-DE` / client code `deDE`; substitute the real codes.
 WoW `GetLocale()` codes: `enUS enGB deDE esES esMX frFR itIT koKR
 ptBR ruRU zhCN zhTW`.
 
-1. For **each** addon (RangeFacingAlert, TankAggroDisplay):
+1. For **each** addon (Skyes_WoWAssistant core,
+   Skyes_RangeFacingAlert, Skyes_TankAggroDisplay):
    copy `locales/en-US.json` → `locales/de-DE.json`.
 2. Set `meta.locale` = `"de-DE"`, `meta.clientLocales` = `["deDE"]`.
    The first client code is the registration key
@@ -69,7 +71,7 @@ ptBR ruRU zhCN zhTW`.
    structure byte-identical in shape. Use the region's real WoW
    terminology; when unsure of a game term, keep the English game
    term rather than inventing a translation, and flag it in the PR.
-4. **Detection patterns (RangeFacingAlert only):** fill `detection`
+4. **Detection patterns (Skyes_RangeFacingAlert only):** fill `detection`
    (`close`/`facing`/`behind`/`range`) with short, distinctive
    substrings of that client language's actual Blizzard error text.
    Capture in game: `/rfa debug`, trigger each failure (too far /
@@ -77,20 +79,21 @@ ptBR ruRU zhCN zhTW`.
    lines. Matching is case-insensitive substring, order
    close → facing → behind → range, so "too close" patterns must not
    also match range text. Patterns from all locales merge into
-   `Locales/detection.lua`; TankAggroDisplay has no detection.
+   `Locales/detection.lua`; core/TankAggro have no detection.
    If exact Blizzard strings are unverified, say so in the PR —
    primary detection is exact-match on Blizzard global strings
    (`ERR_OUT_OF_RANGE` etc.), patterns are only the fallback.
 5. `python3 tools/build_locales.py` — generates
    `<Addon>/Locales/de-DE.lua` (and refreshes `detection.lua`).
-6. Wire the runtime in **each** addon's main Lua:
+6. Wire the runtime in the **core** (`Skyes_WoWAssistant.lua`) —
+   modules delegate translation/language to it:
    - `ResolveLocale()`: map the client code (`deDE` → `"deDE"`) and
      the manual override value.
    - `NormalizeLanguage()`: accept the slash input (lowercased,
      e.g. `dede`) and return the canonical saved value.
    - Update `/lang` usage/help strings in all locale JSONs
      (`messages.langUsage`, `commands.lang`) and re-run build.
-7. Add `Locales\de-DE.lua` to each addon's `.toc` file list,
+7. Add `Locales\de-DE.lua` to each addon's `.toc` file list (core + modules),
    **before** the main Lua file. TOC changes need a full client
    restart to test (not just `/reload`).
 8. Update `docs/localization.md` (supported list + mapping table),

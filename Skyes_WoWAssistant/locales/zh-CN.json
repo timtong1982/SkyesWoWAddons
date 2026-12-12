@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "clientLocales": [
+      "zhCN"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "开",
+      "off": "关"
+    },
+    "settings": {
+      "title": "Skye 的 WoW 助手",
+      "general": "通用",
+      "language.label": "语言",
+      "language.tooltip": "Skye 的 WoW 助手及所有模块的界面语言。自动 = 跟随客户端语言。",
+      "language.auto": "自动（跟随客户端）",
+      "language.en": "English",
+      "language.zhCN": "简体中文",
+      "language.zhTW": "繁体中文",
+      "showMinimapButton.label": "显示小地图按钮",
+      "showMinimapButton.tooltip": "小地图边缘的吉祥物按钮：点击打开设置，拖动可移动。插件菜单入口不受影响。",
+      "modulesHeader": "模块",
+      "moduleEnabled.tooltip": "启用或禁用此模块。它自己的设置在它的标签页里。",
+      "noModules": "尚未安装模块。安装 Skyes_RangeFacingAlert 和/或 Skyes_TankAggroDisplay 后，会在这里显示为标签页。",
+      "openButton.label": "设置",
+      "openButton.button": "打开设置",
+      "openButton.tooltip": "打开 Skye 的 WoW 助手标签页设置窗口。"
+    },
+    "compartment": {
+      "tooltip": "点击打开设置。/skye rfa 或 /skye tad 直接打开对应模块标签页。"
+    },
+    "messages": {
+      "loaded": "已加载。/skye 打开设置。",
+      "langUsage": "用法：/skye lang auto|en|zhCN|zhTW",
+      "language": "语言 = %s",
+      "minimap": "小地图按钮%s。",
+      "moduleState": "%s %s。",
+      "unknownModule": "未知模块 %s（试试 /skye help）。",
+      "settingsFailed": "设置注册失败：%s"
+    },
+    "commands": {
+      "title": "指令：",
+      "openSettings": "打开设置（通用标签页）",
+      "module": "打开该模块的设置标签页",
+      "lang": "核心与模块的界面语言",
+      "minimap": "切换小地图按钮（当前%s）",
+      "help": "列出指令"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# StyLua config: VS Code formats Lua on save with these rules.
+# Keep in sync with .editorconfig / .vscode/settings.json.
+column_width = 100
+line_endings = "Unix"
+indent_type = "Spaces"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+call_parentheses = "Always"

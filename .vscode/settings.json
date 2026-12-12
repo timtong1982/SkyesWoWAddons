@@ -1,0 +1,105 @@
+{
+    "Lua.diagnostics.enable": true,
+    "Lua.diagnostics.globals": [
+        "CreateFrame",
+        "UIParent",
+        "Minimap",
+        "GameTooltip",
+        "GameFontNormal",
+        "GameFontNormalLarge",
+        "Settings",
+        "ColorPickerFrame",
+        "MinimalSliderWithSteppersMixin",
+        "CreateSettingsListSectionHeaderInitializer",
+        "CreateSettingsButtonInitializer",
+        "GetLocale",
+        "GetTime",
+        "GetBuildInfo", "GetGameMessageInfo", "IsInGroup", "IsInRaid", "SkyeWoWProbeDB", "GetCursorPosition",
+        "PlaySound",
+        "SOUNDKIT",
+        "SlashCmdList",
+        "issecretvalue",
+        "canaccessvalue",
+        "UnitAffectingCombat",
+        "UnitCanAttack",
+        "UnitExists",
+        "UnitHealth",
+        "UnitIsDead",
+        "UnitIsUnit",
+        "UnitName",
+        "UnitThreatSituation",
+        "C_AddOns",
+        "C_Item",
+        "C_NamePlate",
+        "C_Spell",
+        "C_UnitAuras",
+        "WOW_PROJECT_ID",
+        "WOW_PROJECT_CAMELOT",
+        "RangeFacingAlertDB",
+        "TankAggroDisplayDB",
+        "SLASH_RANGEFACINGALERT1",
+        "SLASH_TANKAGGRODISPLAY1",
+        "SLASH_TANKAGGRODISPLAY2",
+        "SLASH_SKYEWOWPROBE1",
+        "RangeFacingAlert_OnAddonCompartmentClick",
+        "RangeFacingAlert_OnAddonCompartmentEnter",
+        "RangeFacingAlert_OnAddonCompartmentLeave",
+        "TankAggroDisplay_OnAddonCompartmentClick",
+        "TankAggroDisplay_OnAddonCompartmentEnter",
+        "TankAggroDisplay_OnAddonCompartmentLeave"
+    ],
+    "Lua.format.enable": false,
+    "Lua.runtime.nonstandardSymbol": [],
+    "Lua.runtime.version": "Lua 5.1",
+    "Lua.workspace.checkThirdParty": false,
+    "Lua.workspace.ignoreDir": [
+        "dist",
+        ".git"
+    ],
+    "[json]": {
+        "editor.defaultFormatter": "vscode.json-language-features",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2
+    },
+    "[jsonc]": {
+        "editor.defaultFormatter": "vscode.json-language-features",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2
+    },
+    "[lua]": {
+        "editor.defaultFormatter": "johnnymorganz.stylua",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4
+    },
+    "[markdown]": {
+        "editor.formatOnSave": false,
+        "editor.wordWrap": "on"
+    },
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.python",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4
+    },
+    "[yaml]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2
+    },
+    "editor.defaultFormatter": "johnnymorganz.stylua",
+    "editor.detectIndentation": false,
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "editor.trimAutoWhitespace": true,
+    "files.eol": "\n",
+    "files.exclude": {
+        "**/__pycache__": true
+    },
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+    "search.exclude": {
+        "**/Locales/*.lua": true,
+        "**/dist": true
+    },
+    "stylua.targetReleaseVersion": "Latest"
+}

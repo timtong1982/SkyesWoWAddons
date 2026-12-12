@@ -75,7 +75,7 @@ function frame:ADDON_LOADED(loaded)
     self:UnregisterEvent("ADDON_LOADED")
 end
 
-function frame:PLAYER_LOGIN()
+function frame.PLAYER_LOGIN()
     print(PREFIX .. "loaded. Type /skprobe for client diagnostics.")
 end
 

@@ -329,7 +329,7 @@ function TankAggroDisplay_OnAddonCompartmentClick()
     OpenSettings()
 end
 
-function TankAggroDisplay_OnAddonCompartmentEnter(addonNameArg, menuButtonFrame)
+function TankAggroDisplay_OnAddonCompartmentEnter(_addonName, menuButtonFrame)
     GameTooltip:SetOwner(menuButtonFrame or UIParent, "ANCHOR_LEFT")
     GameTooltip:SetText(T("settings.title"))
     GameTooltip:AddLine(T("compartment.tooltip"), 1, 1, 1, true)

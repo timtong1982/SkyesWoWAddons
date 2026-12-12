@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "clientLocales": [
+      "zhCN"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "开",
+      "off": "关"
+    },
+    "settings": {
+      "title": "坦克仇恨显示",
+      "enabled.label": "启用",
+      "enabled.tooltip": "在敌方姓名板上显示仇恨状态。",
+      "onlyInCombat.label": "仅战斗中",
+      "onlyInCombat.tooltip": "仅在战斗中显示。",
+      "onlyInGroup.label": "仅组队时",
+      "onlyInGroup.tooltip": "单人时所有敌人本来就打你，隐藏指示。",
+      "showSecure.label": "安全时显示绿色",
+      "showSecure.tooltip": "敌人稳稳打你时显示绿色盾牌。关闭则只显示黄/红警告。",
+      "showBorder.label": "彩色边框",
+      "showBorder.tooltip": "在敌方血条周围画彩色边框。",
+      "iconSize.label": "图标大小",
+      "iconSize.tooltip": "盾牌/警告图标的大小。"
+    },
+    "compartment": {
+      "tooltip": "绿色=打你。黄色=快丢了。红色=没打你。点击打开设置。"
+    },
+    "messages": {
+      "settingsUnavailable": "设置面板不可用，请用 /tad help。",
+      "enabled": "已启用。",
+      "disabled": "已禁用。",
+      "onlyInCombat": "仅战斗中：%s。",
+      "onlyInGroup": "仅组队时：%s。",
+      "language": "语言 = %s",
+      "reset": "设置已重置。",
+      "langPackMissing": "未安装中文语言包（SkyesWoWAddons_zhCN），继续使用英文。"
+    },
+    "commands": {
+      "title": "命令：",
+      "openSettings": "打开设置",
+      "onOff": "启用/禁用",
+      "combat": "切换仅战斗中",
+      "group": "切换仅组队时"
+    }
+  }
+}

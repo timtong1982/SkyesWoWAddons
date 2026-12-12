@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Skye WoW Probe
+## Notes: Diagnostic probe - prints client build, locale, project ID and secret-value status. /skprobe
+## Author: Skye
+## Version: 0.1.0
+## SavedVariables: SkyeWoWProbeDB
+
+SkyeWoWProbe.lua

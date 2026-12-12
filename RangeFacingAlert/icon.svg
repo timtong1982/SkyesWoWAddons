@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Range &amp; Facing Alert</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#261b12"/>
+      <stop offset="1" stop-color="#100c09"/>
+    </linearGradient>
+    <clipPath id="round"><circle cx="256" cy="256" r="256"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <!-- range rings -->
+    <g fill="none" stroke="#e2483d" stroke-width="7">
+      <circle cx="256" cy="222" r="168" opacity="0.35"/>
+      <circle cx="256" cy="222" r="122" opacity="0.5"/>
+      <circle cx="256" cy="222" r="78" opacity="0.65"/>
+    </g>
+    <!-- facing: turn arc -->
+    <path d="M 360 57 A 196 196 0 0 1 410 343" fill="none" stroke="#57c8e8" stroke-width="17"/>
+    <polygon points="398,382 442,338 386,330" fill="#57c8e8"/>
+    <!-- warning triangle -->
+    <polygon points="256,84 402,336 110,336" fill="#f2a81d" stroke="#5a3205" stroke-width="16" stroke-linejoin="round"/>
+    <polygon points="256,122 374,322 138,322" fill="none" stroke="#ffd35c" stroke-width="6" stroke-linejoin="round"/>
+    <!-- bear paw -->
+    <g fill="#4a2a0e">
+      <ellipse cx="256" cy="262" rx="56" ry="42"/>
+      <ellipse cx="196" cy="206" rx="21" ry="30"/>
+      <ellipse cx="237" cy="186" rx="22" ry="32"/>
+      <ellipse cx="279" cy="186" rx="22" ry="32"/>
+      <ellipse cx="318" cy="208" rx="21" ry="30"/>
+    </g>
+    <!-- distance arrow -->
+    <g fill="#e2483d">
+      <rect x="128" y="394" width="256" height="20"/>
+      <polygon points="96,404 150,370 150,438"/>
+      <polygon points="416,404 362,370 362,438"/>
+    </g>
+    <g stroke="#ffb3ab" stroke-width="8">
+      <line x1="196" y1="382" x2="196" y2="426"/>
+      <line x1="256" y1="382" x2="256" y2="426"/>
+      <line x1="316" y1="382" x2="316" y2="426"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#c9973f" stroke-width="12"/>
+</svg>

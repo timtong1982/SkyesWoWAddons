@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "clientLocales": [
+      "enUS",
+      "enGB"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "on",
+      "off": "off"
+    },
+    "settings": {
+      "title": "Range & Facing Alert",
+      "enabled.label": "Enabled",
+      "enabled.tooltip": "Show warnings when an ability fails for range or facing.",
+      "onlyInCombat.label": "Only in combat",
+      "onlyInCombat.tooltip": "Only warn while you are in combat. Out-of-combat failures (e.g. a pull that is out of range) stay quiet.",
+      "sound.label": "Play sound",
+      "sound.tooltip": "Raid-warning sound with the warning (throttled).",
+      "showRange.label": "Warn: too far",
+      "showRange.tooltip": "Target out of range / too far away.",
+      "showFacing.label": "Warn: wrong facing",
+      "showFacing.tooltip": "Facing the wrong way / target must be in front of you.",
+      "showClose.label": "Warn: too close",
+      "showClose.tooltip": "Target too close (e.g. Feral Charge minimum range).",
+      "showBehind.label": "Warn: wrong position",
+      "showBehind.tooltip": "Must be behind your target.",
+      "size.label": "Text size",
+      "size.tooltip": "Warning text size.",
+      "duration.label": "Show for (seconds)",
+      "duration.tooltip": "How long the warning stays on screen.",
+      "debug.label": "Debug: print error messages",
+      "debug.tooltip": "Print every UI error message to chat. Use this if a failure does not trigger a warning, and send the line to the author."
+    },
+    "warnings": {
+      "range": "TOO FAR  -  MOVE CLOSER",
+      "facing": "WRONG WAY  -  FACE THE TARGET",
+      "close": "TOO CLOSE  -  BACK UP",
+      "behind": "WRONG POSITION  -  GET BEHIND",
+      "drag": "Drag me, then /rfa lock"
+    },
+    "compartment": {
+      "tooltip": "Click to open settings. /rfa test previews a warning."
+    },
+    "messages": {
+      "loaded": "loaded. Big warning on range/facing failures. /rfa for commands.",
+      "locked": "locked.",
+      "sizeRange": "size must be 24-72.",
+      "onlyInCombat": "only in combat %s.",
+      "sound": "sound %s.",
+      "on": "on.",
+      "off": "off.",
+      "debugOn": "debug on - every UI error prints to chat.",
+      "debugOff": "debug off.",
+      "reset": "reset to defaults.",
+      "langUsage": "usage: /rfa lang auto|en|zh",
+      "langPackMissing": "Chinese language pack not installed (SkyesWoWAddons_zhCN); staying in English.",
+      "settingsFailed": "settings panel failed: %s"
+    },
+    "commands": {
+      "title": "commands:",
+      "openSettings": "open settings",
+      "test": "preview a warning",
+      "lang": "warning language",
+      "combat": "toggle only-in-combat (now %s)",
+      "unlock": "move the warning",
+      "size": "text size (now %s)",
+      "sound": "toggle sound (now %s)",
+      "onOff": "enable/disable (now %s)",
+      "debug": "print every error message to chat (now %s)",
+      "reset": "back to defaults"
+    }
+  },
+  "detection": {
+    "close": [
+      "too close"
+    ],
+    "facing": [
+      "facing the wrong way",
+      "in front of you",
+      "must be in front"
+    ],
+    "behind": [
+      "behind your target",
+      "behind you"
+    ],
+    "range": [
+      "out of range",
+      "too far away",
+      "not in range"
+    ]
+  }
+}

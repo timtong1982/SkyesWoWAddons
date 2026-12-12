@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Validate the monorepo. Stdlib only; exit nonzero on any failure.
+
+Checks:
+  1. locales/*.json parse; key parity vs en-US per addon
+     (missing keys and extra keys are both failures -- shipped locales
+     are complete), placeholder (%s/%d) parity.
+  2. Generated Lua is in sync with the JSON: rebuild in a temp copy of
+     the repo and diff Locales/*.lua (core + language packs).
+  3. No Chinese characters in core main .lua or Locales/en-US.lua
+     (Locales/detection.lua is exempt -- detection patterns stay in core).
+  4. Every file listed in each .toc exists; every .lua in an addon
+     folder is listed in its .toc.
+  5. TOC Interface == 16001 and Version present for every addon
+     (cores, language packs, dev probe).
+  6. Lua syntax via luac/luac5.1 if available; skipped with a note
+     otherwise (CI installs lua5.1).
+  7. icon.svg exists for each released addon.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE_LOCALE = "en-US"
+CJK = re.compile(r"[一-鿿]")
+
+failures = []
+notes = []
+
+
+def fail(msg):
+    failures.append(msg)
+    print("FAIL:", msg)
+
+
+def ok(msg):
+    print("ok:  ", msg)
+
+
+def flatten_ui(ui, prefix=""):
+    out = {}
+    for key, value in ui.items():
+        dotted = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(flatten_ui(value, dotted + "."))
+        else:
+            out[dotted] = value
+    return out
+
+
+def placeholders(s):
+    return sorted(re.findall(r"%[sdqf]", s))
+
+
+def core_addons():
+    return sorted(p.parent.parent for p in ROOT.glob("*/locales/en-US.json"))
+
+
+def addon_dirs():
+    """Every folder containing a .toc (cores, packs, dev probe)."""
+    return sorted({p.parent for p in ROOT.rglob("*.toc")
+                   if "tools" not in p.parts})
+
+
+def parse_toc(toc_path):
+    meta, files = {}, []
+    for line in toc_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        m = re.match(r"##\s*([^:]+):\s*(.*)", line)
+        if m:
+            meta[m.group(1).strip()] = m.group(2).strip()
+        elif line and not line.startswith("#"):
+            files.append(line.replace("\\", "/"))
+    return meta, files
+
+
+def check_locales():
+    for addon_dir in core_addons():
+        addon = addon_dir.name
+        data = {}
+        for path in sorted((addon_dir / "locales").glob("*.json")):
+            try:
+                data[path.stem] = json.loads(
+                    path.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError) as e:
+                fail(f"{addon}/locales/{path.name}: does not parse: {e}")
+        if BASE_LOCALE not in data:
+            fail(f"{addon}: locales/en-US.json missing or unparseable")
+            continue
+        base_flat = flatten_ui(data[BASE_LOCALE].get("ui", {}))
+        for locale, loc in sorted(data.items()):
+            if locale == BASE_LOCALE:
+                continue
+            flat = flatten_ui(loc.get("ui", {}))
+            missing = sorted(set(base_flat) - set(flat))
+            extra = sorted(set(flat) - set(base_flat))
+            if missing:
+                fail(f"{addon} {locale}: missing keys: {', '.join(missing)}")
+            if extra:
+                fail(f"{addon} {locale}: extra keys not in en-US: "
+                     f"{', '.join(extra)}")
+            for key in sorted(set(base_flat) & set(flat)):
+                if placeholders(base_flat[key]) != placeholders(flat[key]):
+                    fail(f"{addon} {locale}: placeholder mismatch on {key!r}")
+            if not missing and not extra:
+                ok(f"{addon} {locale}: key parity with en-US "
+                   f"({len(base_flat)} keys)")
+
+
+def check_generated_in_sync():
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "repo"
+        shutil.copytree(
+            ROOT, copy,
+            ignore=shutil.ignore_patterns(
+                "*.zip", "*.png", "*.tga", "__pycache__", ".git"))
+        result = subprocess.run(
+            [sys.executable, str(copy / "tools" / "build_locales.py")],
+            capture_output=True, text=True)
+        if result.returncode != 0:
+            fail("build_locales.py failed in temp copy:\n"
+                 + result.stdout + result.stderr)
+            return
+        generated = sorted(
+            list(copy.glob("*/Locales/*.lua")))
+        stale = []
+        for gen in generated:
+            rel = gen.relative_to(copy)
+            committed = ROOT / rel
+            if not committed.exists():
+                stale.append(f"{rel} (generated but not committed)")
+            elif committed.read_bytes() != gen.read_bytes():
+                stale.append(f"{rel} (differs from generated)")
+        # Committed generated files the build no longer produces.
+        gen_rels = {g.relative_to(copy) for g in generated}
+        for committed in sorted(ROOT.glob("*/Locales/*.lua")):
+            if committed.relative_to(ROOT) not in gen_rels:
+                stale.append(f"{committed.relative_to(ROOT)} "
+                             "(committed but no longer generated)")
+        if stale:
+            fail("generated Lua out of sync -- run "
+                 "tools/build_locales.py and commit the result: "
+                 + "; ".join(str(s) for s in stale))
+        else:
+            ok(f"generated Lua in sync ({len(generated)} files)")
+
+
+def check_no_chinese_in_core():
+    for addon_dir in core_addons():
+        addon = addon_dir.name
+        for path in [addon_dir / f"{addon}.lua",
+                     addon_dir / "Locales" / "en-US.lua"]:
+            if not path.exists():
+                fail(f"{path.relative_to(ROOT)}: missing")
+                continue
+            text = path.read_text(encoding="utf-8")
+            hits = CJK.findall(text)
+            if hits:
+                fail(f"{path.relative_to(ROOT)}: {len(hits)} Chinese "
+                     "characters in core (UI text belongs in a "
+                     "language pack)")
+            else:
+                ok(f"{path.relative_to(ROOT)}: no Chinese characters")
+
+
+def check_tocs():
+    for addon_dir in addon_dirs():
+        tocs = sorted(addon_dir.glob("*.toc"))
+        for toc in tocs:
+            meta, files = parse_toc(toc)
+            rel = toc.relative_to(ROOT)
+            if meta.get("Interface") != "16001":
+                fail(f"{rel}: Interface is {meta.get('Interface')!r}, "
+                     "expected 16001")
+            if not meta.get("Version"):
+                fail(f"{rel}: no ## Version")
+            for f in files:
+                if not (addon_dir / f).exists():
+                    fail(f"{rel}: listed file missing on disk: {f}")
+            listed = set(files)
+            for lua in sorted(addon_dir.rglob("*.lua")):
+                rel_lua = lua.relative_to(addon_dir).as_posix()
+                if rel_lua not in listed:
+                    fail(f"{rel}: .lua not listed in .toc: {rel_lua}")
+            ok(f"{rel}: Interface 16001, Version {meta.get('Version')}, "
+               f"{len(files)} files listed and present")
+
+
+def check_lua_syntax():
+    luac = shutil.which("luac5.1") or shutil.which("luac")
+    lua_files = sorted(
+        p for d in addon_dirs() for p in d.rglob("*.lua"))
+    if not luac:
+        notes.append("luac not available locally -- Lua syntax check "
+                     "skipped (CI installs lua5.1 and runs it)")
+        print("note:", notes[-1])
+        return
+    bad = []
+    for lua in lua_files:
+        r = subprocess.run([luac, "-p", str(lua)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            bad.append(f"{lua.relative_to(ROOT)}: {r.stderr.strip()}")
+    if bad:
+        for b in bad:
+            fail("Lua syntax: " + b)
+    else:
+        ok(f"Lua syntax ({luac}): {len(lua_files)} files parse")
+
+
+def check_icons():
+    for addon_dir in core_addons():
+        if (addon_dir / "icon.svg").exists():
+            ok(f"{addon_dir.name}/icon.svg exists")
+        else:
+            fail(f"{addon_dir.name}/icon.svg missing")
+
+
+def main():
+    check_locales()
+    check_generated_in_sync()
+    check_no_chinese_in_core()
+    check_tocs()
+    check_lua_syntax()
+    check_icons()
+    print()
+    if failures:
+        print(f"VALIDATION FAILED: {len(failures)} problem(s)")
+        return 1
+    print("VALIDATION PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

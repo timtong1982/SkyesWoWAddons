@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/skye.webp" width="180" alt="Skye">
+  <img src="assets/skye.svg" width="180" alt="Skye">
 </p>
 
 <h1 align="center">Skye's WoW Addons</h1>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Skye the border collie">
+  <!-- Skye, mascot of Skye's WoW Addons: a black-and-white border collie. -->
+  <circle cx="256" cy="256" r="248" fill="#14100c"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#c9973f" stroke-width="10"/>
+
+  <!-- Ears -->
+  <path d="M118 210 L96 84 Q94 62 116 72 L196 112 Q214 122 206 146 L168 228 Z" fill="#1c1c22"/>
+  <path d="M394 210 L416 84 Q418 62 396 72 L316 112 Q298 122 306 146 L344 228 Z" fill="#1c1c22"/>
+  <path d="M128 186 L118 108 L176 138 L152 200 Z" fill="#3a3a44"/>
+  <path d="M384 186 L394 108 L336 138 L360 200 Z" fill="#3a3a44"/>
+
+  <!-- Head: black cap and cheeks -->
+  <ellipse cx="256" cy="268" rx="158" ry="150" fill="#1c1c22"/>
+
+  <!-- White blaze down the middle -->
+  <path d="M256 122 Q292 190 290 268 Q288 356 256 418 Q224 356 222 268 Q220 190 256 122 Z" fill="#f7f3ea"/>
+
+  <!-- White muzzle -->
+  <ellipse cx="256" cy="352" rx="86" ry="68" fill="#f7f3ea"/>
+
+  <!-- Cheek fluff -->
+  <path d="M104 300 Q92 372 140 414 Q118 356 128 306 Z" fill="#f7f3ea"/>
+  <path d="M408 300 Q420 372 372 414 Q394 356 384 306 Z" fill="#f7f3ea"/>
+
+  <!-- Eyes: glossy brown -->
+  <ellipse cx="182" cy="252" rx="27" ry="32" fill="#4a2c14"/>
+  <ellipse cx="330" cy="252" rx="27" ry="32" fill="#4a2c14"/>
+  <ellipse cx="182" cy="252" rx="15" ry="19" fill="#140b04"/>
+  <ellipse cx="330" cy="252" rx="15" ry="19" fill="#140b04"/>
+  <circle cx="172" cy="240" r="7" fill="#ffffff"/>
+  <circle cx="320" cy="240" r="7" fill="#ffffff"/>
+  <circle cx="190" cy="262" r="3.5" fill="#ffffff" opacity="0.85"/>
+  <circle cx="338" cy="262" r="3.5" fill="#ffffff" opacity="0.85"/>
+
+  <!-- Brow dots -->
+  <ellipse cx="182" cy="204" rx="16" ry="9" fill="#f7f3ea" opacity="0.9"/>
+  <ellipse cx="330" cy="204" rx="16" ry="9" fill="#f7f3ea" opacity="0.9"/>
+
+  <!-- Nose -->
+  <path d="M224 330 Q256 314 288 330 Q292 356 256 368 Q220 356 224 330 Z" fill="#14100c"/>
+  <ellipse cx="242" cy="334" rx="10" ry="5" fill="#ffffff" opacity="0.35"/>
+
+  <!-- Mouth and tongue -->
+  <path d="M256 368 Q256 386 236 392 M256 368 Q256 386 276 392" fill="none" stroke="#14100c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M234 394 Q256 386 278 394 Q276 430 256 434 Q236 430 234 394 Z" fill="#e87a8a"/>
+  <path d="M256 396 L256 424" stroke="#c9576a" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Collar with paw tag -->
+  <path d="M168 420 Q256 458 344 420 L344 446 Q256 484 168 446 Z" fill="#b71c1c"/>
+  <circle cx="256" cy="462" r="24" fill="#f5c542" stroke="#c9973f" stroke-width="4"/>
+  <g fill="#2b1a08">
+    <ellipse cx="256" cy="470" rx="9" ry="7"/>
+    <ellipse cx="242" cy="458" rx="4.5" ry="6"/>
+    <ellipse cx="252" cy="454" rx="4.5" ry="6"/>
+    <ellipse cx="262" cy="454" rx="4.5" ry="6"/>
+    <ellipse cx="270" cy="458" rx="4.5" ry="6"/>
+  </g>
+</svg>

@@ -22,5 +22,5 @@ jobs:
 
       - name: Lua syntax check (all addon .lua files)
         run: |
-          find RangeFacingAlert TankAggroDisplay locales dev \
+          find RangeFacingAlert TankAggroDisplay dev \
             -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p

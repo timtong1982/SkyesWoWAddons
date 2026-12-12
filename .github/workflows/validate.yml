@@ -21,9 +21,9 @@ jobs:
         run: python3 tools/validate.py
 
       - name: Lint Lua (luacheck, warnings fail)
-        run: luacheck RangeFacingAlert TankAggroDisplay dev
+        run: luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev
 
       - name: Lua syntax check (all addon .lua files)
         run: |
-          find RangeFacingAlert TankAggroDisplay dev \
+          find Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev \
             -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p

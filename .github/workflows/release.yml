@@ -73,7 +73,7 @@ jobs:
         run: |
           python3 tools/build_locales.py
           python3 tools/validate.py
-          find RangeFacingAlert TankAggroDisplay dev \
+          find Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev \
             -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
           python3 tools/make_icons.py
 
@@ -94,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.rel.outputs.tag }}
         run: |
-          NOTES="RangeFacingAlert + TankAggroDisplay for WoW Forever (Interface 16001). Unzip into _forever_/Interface/AddOns/."
+          NOTES="Skyes_WoWAssistant + Skyes_RangeFacingAlert + Skyes_TankAggroDisplay for WoW Forever (Interface 16001). Unzip into _forever_/Interface/AddOns/."
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             gh release create "$TAG" dist/*.zip \
               --title "$TAG" --notes "$NOTES" \

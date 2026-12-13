@@ -18,8 +18,11 @@ follows your client locale automatically.
 
 One **core** addon owns the shared shell — mascot minimap button,
 tabbed settings window, shared language — and each feature is a
-separate **module** addon that depends on it. Install the core plus
-whichever modules you want.
+separate **module** addon that depends on it. Install the core
+(required) plus whichever modules you want; modules are separate
+installs and will not load without the core, and the core works
+with no modules installed. (Architecture/contract for contributors
+and coding agents: `.agents/skills/core-modules/SKILL.md`.)
 
 | Addon | What it does | Command |
 |---|---|---|

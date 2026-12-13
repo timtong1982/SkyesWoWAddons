@@ -4,6 +4,12 @@ Instructions for AI coding agents working in this repo.
 
 ## Skills
 
+- **Core + modules architecture** (adding a module, settings tabs,
+  minimap/settings/language ownership, module registration API):
+  follow `.agents/skills/core-modules/SKILL.md`.
+- **PR title/description** (every PR; version line, honest test
+  status, migration, manual steps): follow
+  `.agents/skills/pr-description/SKILL.md`.
 - **Build, lint, validate** (before any PR; luacheck rules, TOC
   lint, StyLua formatting): follow
   `.agents/skills/build-and-validate/SKILL.md`.
@@ -31,11 +37,17 @@ Instructions for AI coding agents working in this repo.
   (CI runs the same). Lua style is StyLua (`.stylua.toml`); VS Code
   formats on save via `.vscode/settings.json`.
 - Changes go branch → PR → owner merges. Never push to `main`.
-- Layout: core `Skyes_WoWAssistant` (minimap button, tabbed
-  settings, shared language) + module addons `Skyes_*` that depend
-  on it and register a settings tab. Modules keep their own
-  SavedVariables/slash commands; they never create minimap buttons
-  or native settings panels. No LibDBIcon (duplicates in Pig).
+- Layout (since 1.0.0): core `Skyes_WoWAssistant` (required;
+  owns the one named mascot minimap button, tabbed settings window,
+  shared language engine, `/skye`, `Skyes_WoWAssistantDB`) +
+  separate module addons `Skyes_<Name>` (`## Dependencies:
+  Skyes_WoWAssistant`) that register a settings tab via
+  `Skyes_WoWAssistant:RegisterModule{...}`. Modules keep their own
+  SavedVariables (names never renamed), slash commands, locales,
+  zip and CurseForge project; they never create minimap buttons,
+  native settings panels, compartment entries, or language
+  settings. No LibDBIcon (duplicates in Pig). Full contract +
+  new-module checklist: `.agents/skills/core-modules/SKILL.md`.
 - Releasing: bump root `VERSION` (`X.Y.Z`) in the PR; merging to
   `main` auto-tags `vX.Y.Z` and publishes a GitHub Release with all
   three zips. Keep the changed addon's `.toc` Version in sync.

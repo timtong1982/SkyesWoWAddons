@@ -124,8 +124,9 @@ Repo root is one level up; run tools from there.
   CI runs it (plus `luac5.1` syntax) on every PR.
 - **Icon:** `python3 tools/make_icons.py` renders `icon.png` /
   `icon.tga` from `icon.svg` (binaries are gitignored; zips carry the
-  `.tga`). The icon is circular-safe for the minimap addon
-  compartment grid.
+  `.tga`). The icon is circular-safe for the addon list. This
+  module has no minimap button or compartment entry of its own —
+  the core `Skyes_WoWAssistant` owns the shared mascot button.
 - **Release zip:** `python3 tools/build_zips.py`.
 - **Version bump:** `## Version:` in `Skyes_RangeFacingAlert.toc` + a
   `CHANGELOG.md` entry, together.

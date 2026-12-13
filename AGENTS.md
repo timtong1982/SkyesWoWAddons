@@ -7,6 +7,9 @@ Instructions for AI coding agents working in this repo.
 - **Core + modules architecture** (adding a module, settings tabs,
   minimap/settings/language ownership, module registration API):
   follow `.agents/skills/core-modules/SKILL.md`.
+- **PR title/description** (every PR; version line, honest test
+  status, migration, manual steps): follow
+  `.agents/skills/pr-description/SKILL.md`.
 - **Build, lint, validate** (before any PR; luacheck rules, TOC
   lint, StyLua formatting): follow
   `.agents/skills/build-and-validate/SKILL.md`.

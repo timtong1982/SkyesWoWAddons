@@ -1,5 +1,7 @@
 # Skye's WoW Assistant (core)
 
+**Modules:** [Range & Facing Alert](https://www.curseforge.com/wow/addons/range-facing-alert) · [Tank Aggro Display](https://www.curseforge.com/wow/addons/tank-aggro-display) — install at least one module; the core alone only provides the shared shell.
+
 Shared core for Skye's module addons on **World of Warcraft: Forever**
 (Interface 16001). It owns the shell so modules don't each need one:
 

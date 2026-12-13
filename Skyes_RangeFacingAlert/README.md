@@ -1,5 +1,7 @@
 # <img src="icon.svg" width="40" alt=""> Range & Facing Alert
 
+> ⚠️ **Requires [Skye's WoW Assistant](https://www.curseforge.com/wow/addons/skyes-wow-assistant) (core addon).** Install the core first — this module will not load without it.
+
 Big centre-screen warning when an ability fails because of **range or
 facing** — so you see it instantly instead of reading the small red
 error text while tanking.

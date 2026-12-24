@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#14100c"/>
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#c9973f" stroke-width="12"/>
+  <!-- Ledger book -->
+  <rect x="118" y="96" width="276" height="330" rx="18" fill="#3a2a16"/>
+  <rect x="118" y="96" width="276" height="330" rx="18" fill="none" stroke="#f5c542" stroke-width="9"/>
+  <rect x="146" y="96" width="14" height="330" fill="#c9973f"/>
+  <!-- Ruled lines -->
+  <g stroke="#8a6a34" stroke-width="7" stroke-linecap="round">
+    <line x1="196" y1="330" x2="356" y2="330"/>
+    <line x1="196" y1="368" x2="356" y2="368"/>
+    <line x1="196" y1="406" x2="308" y2="406"/>
+  </g>
+  <!-- Skull -->
+  <g fill="#e8ddc4">
+    <ellipse cx="276" cy="212" rx="82" ry="76"/>
+    <rect x="238" y="262" width="76" height="46" rx="12"/>
+  </g>
+  <g fill="#241a0e">
+    <ellipse cx="244" cy="216" rx="19" ry="24"/>
+    <ellipse cx="308" cy="216" rx="19" ry="24"/>
+    <polygon points="276,238 262,266 290,266"/>
+  </g>
+  <g stroke="#241a0e" stroke-width="6" stroke-linecap="round">
+    <line x1="256" y1="282" x2="256" y2="302"/>
+    <line x1="276" y1="282" x2="276" y2="302"/>
+    <line x1="296" y1="282" x2="296" y2="302"/>
+  </g>
+  <!-- Red mark: the avoid stamp -->
+  <circle cx="356" cy="150" r="34" fill="none" stroke="#e2483d" stroke-width="10"/>
+  <line x1="334" y1="128" x2="378" y2="172" stroke="#e2483d" stroke-width="10" stroke-linecap="round"/>
+</svg>

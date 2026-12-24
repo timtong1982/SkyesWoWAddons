@@ -17,7 +17,7 @@ From the repo root, in order:
 ```sh
 python3 tools/build_locales.py   # only if locales/*.json changed
 python3 tools/validate.py        # parity, generated sync, TOC lint
-luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay dev
+luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog dev
 python3 tools/build_zips.py --out dist   # if addon files changed
 ```
 
@@ -63,7 +63,7 @@ built-in formatters for JSON/YAML/Python. Agents editing without
 VS Code must match that style manually — 4-space indent, double
 quotes, trailing commas in multi-line tables where StyLua puts them —
 and run `stylua Skyes_WoWAssistant Skyes_RangeFacingAlert
-Skyes_TankAggroDisplay dev` if available
+Skyes_TankAggroDisplay Skyes_DeathLog dev` if available
 before pushing. Do not reformat generated `Locales/*.lua` by hand;
 regenerate via `build_locales.py`.
 

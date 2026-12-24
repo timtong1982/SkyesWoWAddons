@@ -120,10 +120,44 @@ def wo_w_assistant():
     return img
 
 
+
+def death_log():
+    """Skull on a ledger book with ruled lines and a red avoid stamp,
+    gold ring -- mirrors Skyes_DeathLog/icon.svg."""
+    img = Image.new("RGBA", (W, W), c("#14100c"))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([8 * S, 8 * S, 504 * S, 504 * S],
+              outline=c("#c9973f"), width=12 * S)
+    # Ledger book
+    d.rounded_rectangle([118 * S, 96 * S, 394 * S, 426 * S],
+                        radius=18 * S, fill=c("#3a2a16"),
+                        outline=c("#f5c542"), width=9 * S)
+    d.rectangle([146 * S, 96 * S, 160 * S, 426 * S], fill=c("#c9973f"))
+    for y, x2 in ((330, 356), (368, 356), (406, 308)):  # ruled lines
+        d.line([pt(196, y), pt(x2, y)], fill=c("#8a6a34"), width=7 * S)
+    # Skull
+    bone = c("#e8ddc4")
+    d.ellipse([pt(276 - 82, 212 - 76), pt(276 + 82, 212 + 76)], fill=bone)
+    d.rounded_rectangle([238 * S, 262 * S, 314 * S, 308 * S],
+                        radius=12 * S, fill=bone)
+    dark = c("#241a0e")
+    d.ellipse([pt(244 - 19, 216 - 24), pt(244 + 19, 216 + 24)], fill=dark)
+    d.ellipse([pt(308 - 19, 216 - 24), pt(308 + 19, 216 + 24)], fill=dark)
+    d.polygon([pt(276, 238), pt(262, 266), pt(290, 266)], fill=dark)
+    for x in (256, 276, 296):  # teeth
+        d.line([pt(x, 282), pt(x, 302)], fill=dark, width=6 * S)
+    # Red avoid stamp
+    d.ellipse([pt(356 - 34, 150 - 34), pt(356 + 34, 150 + 34)],
+              outline=c("#e2483d"), width=10 * S)
+    d.line([pt(334, 128), pt(378, 172)], fill=c("#e2483d"), width=10 * S)
+    return img
+
+
 ADDONS = {
     "Skyes_WoWAssistant": wo_w_assistant,
     "Skyes_RangeFacingAlert": range_facing_alert,
     "Skyes_TankAggroDisplay": tank_aggro_display,
+    "Skyes_DeathLog": death_log,
 }
 
 

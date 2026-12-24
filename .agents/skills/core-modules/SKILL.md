@@ -28,6 +28,9 @@ SkyesWoWAddons/
       ## Dependencies: Skyes_WoWAssistant
       ## X-Curse-Project-ID: 1870720
       ## SavedVariables: TankAggroDisplayDB    (pre-1.0.0 name, kept)
+  Skyes_DeathLog/            MODULE (id "deathlog", /deathlog, /dl)
+      ## Dependencies: Skyes_WoWAssistant
+      ## SavedVariables: DeathLogDB   (no CurseForge project yet)
   dev/SkyeWoWProbe/          diagnostic, not a module, no core dep
 ```
 
@@ -57,7 +60,8 @@ SkyesWoWAddons/
   `/rfa lang` and `/tad lang` set the **core** setting (via
   `NormalizeLanguage` + `SetLanguage`), same as `/skye lang`.
 - **`/skye` slash command**: `/skye` opens settings, `/skye <id>`
-  deep-links a module tab (`/skye rfa`, `/skye tad`), plus
+  deep-links a module tab (`/skye rfa`, `/skye tad`,
+  `/skye deathlog`), plus
   `lang`, `minimap`, `help`.
 - **Core SavedVariables** `Skyes_WoWAssistantDB`: `language`,
   `showMinimapButton`, `minimapAngle`, `modules` (module id ->
@@ -210,13 +214,15 @@ existing `bgImpact` pattern.
   version, compare against `Skyes_WoWAssistant.version` and warn in
   chat instead of erroring; do not silently break older cores.
 - Never rename existing SavedVariables (`RangeFacingAlertDB`,
-  `TankAggroDisplayDB`, `Skyes_WoWAssistantDB`) — settings carry
+  `TankAggroDisplayDB`, `DeathLogDB`, `Skyes_WoWAssistantDB`) —
+  settings carry
   over from pre-1.0.0 installs precisely because names were kept.
 
 ## Deploy / test
 
 - `.\deploy-test.ps1` / `./deploy-test.sh` pickers: `all` (core +
-  modules), `core`, `rfa`, `tad`, `probe`; picking a module pulls
+  modules), `core`, `rfa`, `tad`, `deathlog`, `probe`; picking a
+  module pulls
   in the core automatically. `--remove-legacy` deletes the
   pre-1.0.0 `RangeFacingAlert`/`TankAggroDisplay` folders and the
   retired language pack. Deploy auto-renders missing `icon.tga`

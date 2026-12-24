@@ -61,7 +61,8 @@ WoW `GetLocale()` codes: `enUS enGB deDE esES esMX frFR itIT koKR
 ptBR ruRU zhCN zhTW`.
 
 1. For **each** addon (Skyes_WoWAssistant core,
-   Skyes_RangeFacingAlert, Skyes_TankAggroDisplay):
+   Skyes_RangeFacingAlert, Skyes_TankAggroDisplay,
+   Skyes_DeathLog):
    copy `locales/en-US.json` → `locales/de-DE.json`.
 2. Set `meta.locale` = `"de-DE"`, `meta.clientLocales` = `["deDE"]`.
    The first client code is the registration key

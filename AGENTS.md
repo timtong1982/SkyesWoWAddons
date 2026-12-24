@@ -33,7 +33,7 @@ Instructions for AI coding agents working in this repo.
 - Before any PR: `python3 tools/build_locales.py` (if strings
   changed), `python3 tools/validate.py`, and
   `luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert
-  Skyes_TankAggroDisplay dev` must pass
+  Skyes_TankAggroDisplay Skyes_DeathLog dev` must pass
   (CI runs the same). Lua style is StyLua (`.stylua.toml`); VS Code
   formats on save via `.vscode/settings.json`.
 - Changes go branch → PR → owner merges. Never push to `main`.
@@ -50,6 +50,6 @@ Instructions for AI coding agents working in this repo.
   new-module checklist: `.agents/skills/core-modules/SKILL.md`.
 - Releasing: bump root `VERSION` (`X.Y.Z`) in the PR; merging to
   `main` auto-tags `vX.Y.Z` and publishes a GitHub Release with all
-  three zips. Keep the changed addon's `.toc` Version in sync.
+  four zips. Keep the changed addon's `.toc` Version in sync.
 - Never claim in-game behavior is verified unless it was tested on a
   real Forever client; say what was only validated locally / in CI.

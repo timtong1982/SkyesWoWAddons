@@ -1,0 +1,34 @@
+# Changelog
+
+## 0.1.0 — 2026-12-24
+
+- First release. New **module of Skye's WoW Assistant** (core addon
+  required): folder `Skyes_DeathLog`, SavedVariables `DeathLogDB`,
+  settings on its tab in the core window (`/skye deathlog`), log
+  window via `/deathlog` (alias `/dl`).
+- **Field PvP death log:** who killed you (name, class/race/level/
+  guild/faction when seen before death), when, where (zone/subzone +
+  map coordinates), killing spell and damage, helpers, and how many
+  times that player has killed you. Read from Blizzard's Death Recap
+  (`C_DeathRecap`) after death — no combat-log parsing.
+- **Group run log:** every 5-man/raid instance run is recorded (even
+  clean runs). When you are not the healer and die, the death is
+  logged with time, boss or trash, killing source/spell, and the
+  healer on duty (name/class/level, alive, mana, in range), tagged
+  countable or excused as healer evidence. Party deaths, healer
+  deaths and boss kills are counted per run; a healer change starts
+  a new run segment.
+- **Healer reputation:** per-healer runs, your deaths per run,
+  countable deaths, clean runs. Caution is suggested by stats;
+  **Avoid is only ever your manual mark**. A private heads-up toast
+  warns you when a marked/caution healer joins your group or at
+  instance entry. Nothing is announced to other players, nothing is
+  shared or uploaded; records stay in your SavedVariables.
+- Log window with PvP Deaths / Group Runs / Healers tabs, expandable
+  rows, Mark Avoid/Caution/Good buttons, copyable export, and a
+  Sync button (out-of-combat `/reload` to flush SavedVariables).
+- English, Simplified Chinese (zhCN) and Traditional Chinese
+  (zhTW, Taiwan) bundled; UI follows the shared core language.
+- `/deathlog debug` prints the capture gates and whether Death
+  Recap / role / healer fields are readable or secret on your
+  client (never prints secret values).

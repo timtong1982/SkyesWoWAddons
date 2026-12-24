@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: Death Log
+## Notes: Logs who killed you in field PvP, and your deaths per 5-man/raid run with the healer on duty -- private healer reputation and heads-up warnings. Module of Skye's WoW Assistant; /deathlog opens the log.
+## Author: Skye
+## Version: 0.1.0
+## Category: Combat
+## Dependencies: Skyes_WoWAssistant
+## IconTexture: Interface\AddOns\Skyes_DeathLog\icon
+## SavedVariables: DeathLogDB
+
+Locales\en-US.lua
+Locales\zh-CN.lua
+Locales\zh-TW.lua
+Skyes_DeathLog.lua

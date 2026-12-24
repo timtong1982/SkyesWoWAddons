@@ -54,8 +54,8 @@ changes, the addon change decides the bump; docs ride along.
 
 - Root **`VERSION`** (`X.Y.Z`, one line) is the **repo release
   version**. Merging a PR that changes it to `main` auto-tags
-  `vX.Y.Z` and publishes a GitHub Release with all three zips
-  (core + both modules).
+  `vX.Y.Z` and publishes a GitHub Release with all four zips
+  (core + all modules).
   It is the only thing that triggers a release.
 - Each addon's **`.toc` `## Version:`** is that addon's own version
   and names its zip (`Skyes_RangeFacingAlert-1.0.0.zip`).

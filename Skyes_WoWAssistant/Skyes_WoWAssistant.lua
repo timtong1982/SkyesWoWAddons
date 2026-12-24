@@ -15,6 +15,23 @@ local addonName, ns = ...
 
 local PREFIX = "|cffd4a85a[Skye]|r "
 
+-- Core version, kept in sync with the .toc Version. Modules may
+-- declare minCoreVersion in RegisterModule; the core warns at login
+-- when a module needs a newer core than the one installed.
+local CORE_VERSION = "1.1.0"
+
+local function VersionLess(a, b)
+    local function parts(v)
+        local x, y, z = tostring(v):match("^(%d+)%.(%d+)%.(%d+)")
+        return tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0
+    end
+    local ax, ay, az = parts(a)
+    local bx, by, bz = parts(b)
+    if ax ~= bx then return ax < bx end
+    if ay ~= by then return ay < by end
+    return az < bz
+end
+
 local DEFAULTS = {
     language = "auto", -- auto | en | zhCN | zhTW (drives all modules)
     showMinimapButton = true,
@@ -108,9 +125,14 @@ end
 --   setEnabled = function(on) ... end,   -- optional
 --   isEnabled = function() ... end,      -- optional, own master switch
 --   statusText = function() ... end,     -- optional, minimap tooltip
+--   minCoreVersion = "1.1.0",            -- optional, oldest core OK
 -- }
 local function RegisterModule(def)
     if not def or not def.id or modulesById[def.id] then return end
+    if def.minCoreVersion
+        and VersionLess(CORE_VERSION, def.minCoreVersion) then
+        def.incompatible = true
+    end
     modules[#modules + 1] = def
     modulesById[def.id] = def
 end
@@ -563,6 +585,12 @@ local function OpenSettings(tabId)
     settingsFrame:Show()
 end
 
+local function CloseSettings()
+    if settingsFrame then
+        settingsFrame:Hide()
+    end
+end
+
 -- Minimap button ---------------------------------------------------------------
 -- One named mascot button for core + all modules. Named frame:
 -- minimap-button collectors (Pig, MBB, ...) find buttons by name.
@@ -733,9 +761,10 @@ end
 -- Public API for modules ---------------------------------------------------------
 
 Skyes_WoWAssistant = {
-    version = "1.0.1",
+    version = CORE_VERSION,
     RegisterModule = function(_, def) RegisterModule(def) end,
     OpenSettings = function(_, tabId) OpenSettings(tabId) end,
+    CloseSettings = function() CloseSettings() end,
     Translate = function(_, ownerNs, key)
         return Translate(ownerNs, key)
     end,
@@ -777,6 +806,14 @@ events:SetScript("OnEvent", function(self, event, arg1)
         RegisterNativeSettings()
         UpdateMinimapButton()
         print(PREFIX .. T("messages.loaded"))
+        for _, def in ipairs(modules) do
+            if def.incompatible then
+                print(PREFIX .. string.format(
+                    T("messages.moduleNeedsCore"),
+                    def.title and def.title() or def.id,
+                    def.minCoreVersion, CORE_VERSION))
+            end
+        end
     end
 end)
 

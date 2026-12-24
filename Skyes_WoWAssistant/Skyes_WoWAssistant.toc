@@ -2,7 +2,7 @@
 ## Title: Skye's WoW Assistant
 ## Notes: Shared core for Skye's module addons: one mascot minimap button, tabbed settings, shared language. /skye opens settings.
 ## Author: Skye
-## Version: 1.0.1
+## Version: 1.1.0
 ## X-Curse-Project-ID: 1870952
 ## Category: Combat
 ## IconTexture: Interface\AddOns\Skyes_WoWAssistant\icon

@@ -8,6 +8,7 @@ previous test copy. SavedVariables live elsewhere and are never touched.
 Examples:
   python tools/deploy_test.py                  # auto-detect, core + modules
   python tools/deploy_test.py rfa              # core + RangeFacingAlert module
+  python tools/deploy_test.py deathlog         # core + DeathLog module
   python tools/deploy_test.py core             # just the core
   python tools/deploy_test.py all probe        # core + modules + dev probe
   python tools/deploy_test.py --wow-path "D:\\World of Warcraft" --save
@@ -35,6 +36,7 @@ ADDONS = {
     CORE: ROOT / CORE,
     "Skyes_RangeFacingAlert": ROOT / "Skyes_RangeFacingAlert",
     "Skyes_TankAggroDisplay": ROOT / "Skyes_TankAggroDisplay",
+    "Skyes_DeathLog": ROOT / "Skyes_DeathLog",
     "SkyeWoWProbe": ROOT / "dev" / "SkyeWoWProbe",
 }
 ALIASES = {
@@ -46,6 +48,8 @@ ALIASES = {
     "tad": "Skyes_TankAggroDisplay", "tank": "Skyes_TankAggroDisplay",
     "tankaggrodisplay": "Skyes_TankAggroDisplay",
     "skyes_tankaggrodisplay": "Skyes_TankAggroDisplay",
+    "deathlog": "Skyes_DeathLog", "dl": "Skyes_DeathLog",
+    "skyes_deathlog": "Skyes_DeathLog",
     "probe": "SkyeWoWProbe", "skyeprobe": "SkyeWoWProbe",
     "skyewowprobe": "SkyeWoWProbe",
 }
@@ -250,8 +254,8 @@ def main():
     ap = argparse.ArgumentParser(
         description="Deploy addons from this clone into local WoW for testing.")
     ap.add_argument("addons", nargs="*", default=["all"],
-                    help="all (default: core + both modules), core, rfa, tad, "
-                    "probe, or addon names (modules pull in the core)")
+                    help="all (default: core + all modules), core, rfa, tad, "
+                    "deathlog, probe, or addon names (modules pull in the core)")
     ap.add_argument("--wow-path", help="World of Warcraft folder "
                     "(or flavor / Interface / AddOns folder)")
     ap.add_argument("--addons-dir", help="Interface/AddOns folder directly")
@@ -282,12 +286,12 @@ def main():
         key = token.lower()
         if key == "all":
             names += [CORE, "Skyes_RangeFacingAlert",
-                      "Skyes_TankAggroDisplay"]
+                      "Skyes_TankAggroDisplay", "Skyes_DeathLog"]
         elif key in ALIASES:
             names.append(ALIASES[key])
         else:
             sys.exit(f"error: unknown addon {token!r} "
-                     "(use all, core, rfa, tad, probe)")
+                     "(use all, core, rfa, tad, deathlog, probe)")
     # Modules depend on the core; deploying one without it would
     # leave a broken install, so always pull the core in first.
     if any(n.startswith("Skyes_") and n != CORE for n in names) \

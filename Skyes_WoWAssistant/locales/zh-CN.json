@@ -23,10 +23,21 @@
       "showMinimapButton.tooltip": "小地图边缘的吉祥物按钮：点击打开设置，拖动可移动。插件菜单入口不受影响。",
       "modulesHeader": "模块",
       "moduleEnabled.tooltip": "启用或禁用此模块。它自己的设置在它的标签页里。",
-      "noModules": "尚未安装模块。安装 Skyes_RangeFacingAlert 和/或 Skyes_TankAggroDisplay 后，会在这里显示为标签页。",
+      "noModules": "尚未安装模块。模块提供实际功能；在下方获取后，会在这里显示为标签页。",
       "openButton.label": "设置",
       "openButton.button": "打开设置",
-      "openButton.tooltip": "打开 Skye 的 WoW 助手标签页设置窗口。"
+      "openButton.tooltip": "打开 Skye 的 WoW 助手标签页设置窗口。",
+      "getModulesHeader": "获取模块",
+      "knownRfa": "距离与方向警告",
+      "knownTad": "坦克仇恨显示",
+      "knownDeathlog": "死亡记录",
+      "moduleNotInstalled": "%s — 未安装",
+      "getModulesNote": "在 CurseForge 搜索模块名下载，或从 GitHub releases 获取。插件无法打开链接，请用下方按钮复制。",
+      "downloadLinks.label": "模块下载链接",
+      "downloadLinks.button": "复制链接",
+      "downloadLinks.tooltip": "显示未安装模块的可复制下载链接。",
+      "linksTitle": "模块下载链接（Ctrl+C 复制）",
+      "close": "关闭"
     },
     "compartment": {
       "tooltip": "点击打开设置。/skye rfa 或 /skye tad 直接打开对应模块标签页。"

@@ -24,10 +24,21 @@
       "showMinimapButton.tooltip": "One mascot button on the minimap edge: click for settings, drag to move it. The addon-compartment entry stays either way.",
       "modulesHeader": "Modules",
       "moduleEnabled.tooltip": "Enable or disable this module. Its own settings are on its tab.",
-      "noModules": "No modules installed. Install Skyes_RangeFacingAlert and/or Skyes_TankAggroDisplay; they appear here as tabs.",
+      "noModules": "No modules installed yet. Modules add the actual features; get them below, they appear here as tabs.",
       "openButton.label": "Settings",
       "openButton.button": "Open settings",
-      "openButton.tooltip": "Open the Skye's WoW Assistant tabbed settings window."
+      "openButton.tooltip": "Open the Skye's WoW Assistant tabbed settings window.",
+      "getModulesHeader": "Get modules",
+      "knownRfa": "Range & Facing Alert",
+      "knownTad": "Tank Aggro Display",
+      "knownDeathlog": "Death Log",
+      "moduleNotInstalled": "%s — not installed",
+      "getModulesNote": "Download modules on CurseForge (search the module name) or from GitHub releases. Addons cannot open links, so copy them with the button below.",
+      "downloadLinks.label": "Module download links",
+      "downloadLinks.button": "Copy links",
+      "downloadLinks.tooltip": "Show copyable download links for the modules that are not installed.",
+      "linksTitle": "Module download links (Ctrl+C to copy)",
+      "close": "Close"
     },
     "compartment": {
       "tooltip": "Click to open settings. /skye rfa or /skye tad jumps to a module tab."

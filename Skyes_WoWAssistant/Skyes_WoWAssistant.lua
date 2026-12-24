@@ -18,7 +18,7 @@ local PREFIX = "|cffd4a85a[Skye]|r "
 -- Core version, kept in sync with the .toc Version. Modules may
 -- declare minCoreVersion in RegisterModule; the core warns at login
 -- when a module needs a newer core than the one installed.
-local CORE_VERSION = "1.1.0"
+local CORE_VERSION = "1.2.0"
 
 local function VersionLess(a, b)
     local function parts(v)
@@ -388,6 +388,98 @@ end
 
 -- Tabbed settings window ---------------------------------------------------------
 
+-- Known modules, so a core-only install can still tell the user
+-- what exists and where to get it. Addons cannot open links, so
+-- the download button shows copyable text instead.
+local KNOWN_MODULES = {
+    { id = "rfa", nameKey = "settings.knownRfa",
+        folder = "Skyes_RangeFacingAlert" },
+    { id = "tad", nameKey = "settings.knownTad",
+        folder = "Skyes_TankAggroDisplay" },
+    { id = "deathlog", nameKey = "settings.knownDeathlog",
+        folder = "Skyes_DeathLog" },
+}
+
+local function MissingModules()
+    local missing = {}
+    for _, known in ipairs(KNOWN_MODULES) do
+        if not modulesById[known.id] then
+            missing[#missing + 1] = known
+        end
+    end
+    return missing
+end
+
+local linksFrame
+local function ShowDownloadLinks()
+    if not linksFrame then
+        linksFrame = CreateFrame("Frame", "Skyes_WoWAssistantLinksFrame",
+            UIParent)
+        linksFrame:SetSize(620, 300)
+        linksFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        linksFrame:SetFrameStrata("DIALOG")
+        linksFrame:SetClampedToScreen(true)
+        linksFrame:SetMovable(true)
+        linksFrame:EnableMouse(true)
+        linksFrame:RegisterForDrag("LeftButton")
+        linksFrame:SetScript("OnDragStart", function(self)
+            self:StartMoving()
+        end)
+        linksFrame:SetScript("OnDragStop", function(self)
+            self:StopMovingOrSizing()
+        end)
+        if UISpecialFrames then
+            UISpecialFrames[#UISpecialFrames + 1] = linksFrame:GetName()
+        end
+        local bg = linksFrame:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(linksFrame)
+        bg:SetColorTexture(0.05, 0.045, 0.04, 0.97)
+        linksFrame.title = linksFrame:CreateFontString(nil, "OVERLAY")
+        linksFrame.title:SetPoint("TOPLEFT", linksFrame, "TOPLEFT",
+            14, -12)
+        SetFont(linksFrame.title, 15)
+        linksFrame.title:SetTextColor(1, 0.82, 0.35)
+        local edit = CreateFrame("EditBox", nil, linksFrame)
+        edit:SetPoint("TOPLEFT", linksFrame, "TOPLEFT", 14, -44)
+        edit:SetPoint("BOTTOMRIGHT", linksFrame, "BOTTOMRIGHT",
+            -14, 48)
+        edit:SetMultiLine(true)
+        edit:SetAutoFocus(false)
+        SetFont(edit, 12)
+        edit:SetTextColor(0.92, 0.9, 0.86)
+        edit:SetJustifyV("TOP")
+        linksFrame.edit = edit
+        local close = CreateFrame("Button", nil, linksFrame)
+        close:SetSize(90, 26)
+        close:SetPoint("BOTTOMRIGHT", linksFrame, "BOTTOMRIGHT",
+            -14, 12)
+        local closeBg = close:CreateTexture(nil, "BACKGROUND")
+        closeBg:SetAllPoints(close)
+        closeBg:SetColorTexture(0.2, 0.16, 0.1, 0.95)
+        close.text = close:CreateFontString(nil, "OVERLAY")
+        close.text:SetPoint("CENTER", close, "CENTER", 0, 0)
+        SetFont(close.text, 13)
+        close:SetScript("OnClick", function() linksFrame:Hide() end)
+        linksFrame.closeButton = close
+    end
+    local lines = {}
+    for _, known in ipairs(MissingModules()) do
+        lines[#lines + 1] = T(known.nameKey) .. " (" .. known.folder
+            .. ")"
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] =
+        "CurseForge: search the module name above"
+    lines[#lines + 1] =
+        "GitHub: https://github.com/timtong1982/SkyesWoWAddons/releases"
+    linksFrame.title:SetText(T("settings.linksTitle"))
+    linksFrame.closeButton.text:SetText(T("settings.close"))
+    linksFrame.edit:SetText(table.concat(lines, "\n"))
+    linksFrame:Show()
+    linksFrame.edit:SetFocus()
+    linksFrame.edit:HighlightText()
+end
+
 local function BuildGeneralTab(parent)
     local helpers = MakeHelpers(parent, ns)
     local languages = { "auto", "en", "zhCN", "zhTW" }
@@ -430,6 +522,28 @@ local function BuildGeneralTab(parent)
             set = function(value)
                 SetModuleEnabled(moduleDef.id, value)
             end,
+        })
+    end
+    local missing = MissingModules()
+    if #missing > 0 then
+        helpers.Header({ key = "settings.getModulesHeader" })
+        for _, known in ipairs(missing) do
+            local knownModule = known
+            helpers.Note({
+                textFn = function()
+                    return string.format(
+                        T("settings.moduleNotInstalled"),
+                        T(knownModule.nameKey) .. " ("
+                            .. knownModule.folder .. ")")
+                end,
+            })
+        end
+        helpers.Note({ key = "settings.getModulesNote" })
+        helpers.Button({
+            key = "settings.downloadLinks.label",
+            buttonKey = "settings.downloadLinks.button",
+            tooltipKey = "settings.downloadLinks.tooltip",
+            onClick = ShowDownloadLinks,
         })
     end
 end

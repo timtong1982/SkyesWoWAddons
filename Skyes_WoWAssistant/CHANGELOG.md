@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-24
+
+- Module discovery: the General tab lists known modules that are
+  not installed (Range & Facing Alert, Tank Aggro Display, Death
+  Log) with a copyable download-links box (CurseForge search names
+  + GitHub releases), so a core-only install can find the modules.
+
 ## 1.1.0 — 2026-12-24
 
 - Module version check: modules may declare `minCoreVersion` in

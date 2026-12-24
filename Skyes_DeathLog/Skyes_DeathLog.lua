@@ -1581,9 +1581,18 @@ local function OpenLogWindow(tab)
         border:SetPoint("TOPLEFT", logFrame, "TOPLEFT", 1, -1)
         border:SetPoint("BOTTOMRIGHT", logFrame, "BOTTOMRIGHT", -1, 1)
         border:SetColorTexture(0.55, 0.42, 0.2, 0.35)
+        -- Back to the main (core settings) panel.
+        logFrame.backButton = MakeButton(logFrame, 76, 28, function()
+            logFrame:Hide()
+            if Skyes_WoWAssistant then
+                Skyes_WoWAssistant:OpenSettings(MODULE_ID)
+            end
+        end)
+        logFrame.backButton:SetPoint("TOPLEFT", logFrame, "TOPLEFT",
+            12, -12)
         local icon = logFrame:CreateTexture(nil, "ARTWORK")
         icon:SetSize(36, 36)
-        icon:SetPoint("TOPLEFT", logFrame, "TOPLEFT", 12, -8)
+        icon:SetPoint("TOPLEFT", logFrame, "TOPLEFT", 96, -8)
         icon:SetTexture("Interface\\AddOns\\Skyes_DeathLog\\icon")
         logFrame.title = MakeLabel(logFrame, 17, 1, 0.82, 0.35)
         logFrame.title:SetPoint("LEFT", icon, "RIGHT", 10, 0)
@@ -1624,24 +1633,19 @@ local function OpenLogWindow(tab)
         local footer = {
             { key = "ui.export", fn = ShowExport },
             { key = "ui.sync", fn = SyncNow },
-            { key = "ui.settings", fn = function()
-                logFrame:Hide()
-                if Skyes_WoWAssistant then
-                    Skyes_WoWAssistant:OpenSettings(MODULE_ID)
-                end
-            end },
             { key = "ui.close", fn = function() logFrame:Hide() end },
         }
         logFrame.footerButtons = {}
         for i, item in ipairs(footer) do
-            local button = MakeButton(logFrame, 152, 28, item.fn)
+            local button = MakeButton(logFrame, 206, 28, item.fn)
             button:SetPoint("BOTTOMLEFT", logFrame, "BOTTOMLEFT",
-                14 + (i - 1) * 160, 12)
+                14 + (i - 1) * 212, 12)
             button.localeKey = item.key
             logFrame.footerButtons[i] = button
         end
     end
     logFrame.title:SetText(T("ui.windowTitle"))
+    logFrame.backButton.text:SetText(T("ui.back"))
     for _, button in ipairs(logFrame.footerButtons) do
         button.text:SetText(T(button.localeKey))
     end

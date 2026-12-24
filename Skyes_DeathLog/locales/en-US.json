@@ -62,7 +62,7 @@
       "emptyHealers": "No healers known yet. Run a dungeon first.",
       "export": "Export (copy)",
       "sync": "Sync (flush)",
-      "settings": "Settings",
+      "back": "← Back",
       "close": "Close",
       "markAvoid": "Mark Avoid",
       "markCaution": "Mark Caution",

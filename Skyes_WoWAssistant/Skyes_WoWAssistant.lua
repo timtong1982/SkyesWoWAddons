@@ -563,6 +563,12 @@ local function OpenSettings(tabId)
     settingsFrame:Show()
 end
 
+local function CloseSettings()
+    if settingsFrame then
+        settingsFrame:Hide()
+    end
+end
+
 -- Minimap button ---------------------------------------------------------------
 -- One named mascot button for core + all modules. Named frame:
 -- minimap-button collectors (Pig, MBB, ...) find buttons by name.
@@ -736,6 +742,7 @@ Skyes_WoWAssistant = {
     version = "1.0.1",
     RegisterModule = function(_, def) RegisterModule(def) end,
     OpenSettings = function(_, tabId) OpenSettings(tabId) end,
+    CloseSettings = function() CloseSettings() end,
     Translate = function(_, ownerNs, key)
         return Translate(ownerNs, key)
     end,

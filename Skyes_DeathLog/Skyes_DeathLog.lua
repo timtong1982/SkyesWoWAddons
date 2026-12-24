@@ -1547,6 +1547,11 @@ end
 
 local function OpenLogWindow(tab)
     if not db then return end
+    -- Both windows are centred; opening the log from the settings
+    -- tab would overlap the settings window, so close it first.
+    if Skyes_WoWAssistant and Skyes_WoWAssistant.CloseSettings then
+        Skyes_WoWAssistant:CloseSettings()
+    end
     if tab and TAB_BUILDERS[tab] then
         activeTab = tab
         expandedRow = 1
@@ -1620,6 +1625,7 @@ local function OpenLogWindow(tab)
             { key = "ui.export", fn = ShowExport },
             { key = "ui.sync", fn = SyncNow },
             { key = "ui.settings", fn = function()
+                logFrame:Hide()
                 if Skyes_WoWAssistant then
                     Skyes_WoWAssistant:OpenSettings(MODULE_ID)
                 end

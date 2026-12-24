@@ -38,7 +38,8 @@
       "minimap": "小地图按钮%s。",
       "moduleState": "%s %s。",
       "unknownModule": "未知模块 %s（试试 /skye help）。",
-      "settingsFailed": "设置注册失败：%s"
+      "settingsFailed": "设置注册失败：%s",
+      "moduleNeedsCore": "%s 需要 Skye 的 WoW 助手核心 %s 或更高版本（你的是 %s）。请更新核心插件。"
     },
     "commands": {
       "title": "指令：",

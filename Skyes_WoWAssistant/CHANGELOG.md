@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — 2026-12-24
+
+- Module version check: modules may declare `minCoreVersion` in
+  `RegisterModule`; the core warns at login when a module needs a
+  newer core than the one installed.
+- `CloseSettings` API for modules that open their own window
+  (used by the new Skyes_DeathLog module).
+
 ## 1.0.1 — 2026-12-13
 
 - Add `X-Curse-Project-ID: 1870952` now that the CurseForge

@@ -17,6 +17,7 @@ ns.Locales["enUS"] = {
     ["messages.language"] = "language = %s",
     ["messages.loaded"] = "loaded. /skye opens settings.",
     ["messages.minimap"] = "minimap button %s.",
+    ["messages.moduleNeedsCore"] = "%s needs Skye's WoW Assistant core %s or newer (you have %s). Please update the core addon.",
     ["messages.moduleState"] = "%s %s.",
     ["messages.settingsFailed"] = "settings registration failed: %s",
     ["messages.unknownModule"] = "unknown module %s (try /skye help).",

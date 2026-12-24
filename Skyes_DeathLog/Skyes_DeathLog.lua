@@ -1855,6 +1855,7 @@ if Skyes_WoWAssistant then
     Skyes_WoWAssistant:RegisterModule({
         id = MODULE_ID,
         ns = ns,
+        minCoreVersion = "1.1.0", -- CloseSettings API
         title = function() return T("settings.title") end,
         buildTab = BuildSettingsTab,
         setEnabled = function(enabled)

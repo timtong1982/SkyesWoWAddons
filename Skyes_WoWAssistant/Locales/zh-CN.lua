@@ -17,6 +17,7 @@ ns.Locales["zhCN"] = {
     ["messages.language"] = "语言 = %s",
     ["messages.loaded"] = "已加载。/skye 打开设置。",
     ["messages.minimap"] = "小地图按钮%s。",
+    ["messages.moduleNeedsCore"] = "%s 需要 Skye 的 WoW 助手核心 %s 或更高版本（你的是 %s）。请更新核心插件。",
     ["messages.moduleState"] = "%s %s。",
     ["messages.settingsFailed"] = "设置注册失败：%s",
     ["messages.unknownModule"] = "未知模块 %s（试试 /skye help）。",

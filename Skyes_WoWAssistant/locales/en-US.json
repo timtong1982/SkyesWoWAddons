@@ -39,7 +39,8 @@
       "minimap": "minimap button %s.",
       "moduleState": "%s %s.",
       "unknownModule": "unknown module %s (try /skye help).",
-      "settingsFailed": "settings registration failed: %s"
+      "settingsFailed": "settings registration failed: %s",
+      "moduleNeedsCore": "%s needs Skye's WoW Assistant core %s or newer (you have %s). Please update the core addon."
     },
     "commands": {
       "title": "commands:",

@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "clientLocales": [
+      "enUS",
+      "enGB"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "on",
+      "off": "off",
+      "unknown": "unknown"
+    },
+    "settings": {
+      "title": "City Plates",
+      "introTitle": "Why nameplates off in cities?",
+      "introWhy": "In a capital city, especially near the auction house, hundreds of nameplates (players, pets, NPCs) can make the game very laggy.",
+      "introWhat": "Entering a capital city (Stormwind, Orgrimmar, Thunder Bluff, ...) turns nameplates off, pets included. Leaving restores your previous settings.",
+      "introRestore": "Your original settings are saved first, so logout or /reload inside a city still restores correctly when you leave.",
+      "introManual": "Changed a nameplate setting yourself in the city? Your change wins and is not overwritten. Changes wait until combat ends.",
+      "introTransport": "Flights, portals, summons and boats are handled: state follows your current zone after landing, and flying over a city changes nothing.",
+      "enabled.label": "Enabled",
+      "enabled.tooltip": "Turn nameplates off in capital cities and restore them when you leave.",
+      "chatLine.label": "Private chat line",
+      "chatLine.tooltip": "Print a chat line only you can see when plates turn off or are restored.",
+      "headsUp.label": "Heads-up message",
+      "headsUp.tooltip": "Show a center-screen message when nameplates turn off in a city or are restored when you leave.",
+      "restoreNow.label": "Nameplates right now",
+      "restoreNow.button": "Restore nameplates now",
+      "restoreNow.tooltip": "Restore your saved nameplate settings immediately and stay restored until you leave and re-enter a capital city."
+    },
+    "ui": {
+      "stateOff": "plates off in city",
+      "statusDisabled": "Status: disabled - nameplates are left as they are.",
+      "statusInCityOff": "Status: %s (capital city) - nameplates off.",
+      "statusPaused": "Status: %s (capital city) - restored by you, paused until you leave and re-enter.",
+      "statusInCity": "Status: %s (capital city) - nameplates on.",
+      "statusOutside": "Status: %s - outside a capital city, nameplates untouched."
+    },
+    "messages": {
+      "platesOff": "Capital city (%s): nameplates off to cut lag. They restore when you leave.",
+      "platesRestored": "Nameplates restored to your previous settings.",
+      "headsUpOff": "%s: Nameplates OFF - capital city (lag saver)",
+      "headsUpOffPlain": "Nameplates OFF - capital city (lag saver)",
+      "headsUpOn": "Nameplates ON - restored",
+      "enabled": "enabled.",
+      "disabled": "disabled.",
+      "language": "language set to %s.",
+      "langUsage": "usage: /cityplates lang auto|en|zhCN|zhTW",
+      "settingsUnavailable": "core settings unavailable."
+    },
+    "commands": {
+      "title": "commands:",
+      "open": "open City Plates settings",
+      "onOff": "enable/disable",
+      "status": "show current zone and state",
+      "restore": "restore nameplates now (pause until re-entry)",
+      "debug": "print zone/mapID/CVar diagnostics",
+      "lang": "set shared language auto|en|zhCN|zhTW"
+    }
+  },
+  "detection": {
+    "cityNames": [
+      "Stormwind City",
+      "Orgrimmar",
+      "Ironforge",
+      "Thunder Bluff",
+      "Darnassus",
+      "Undercity",
+      "The Exodar",
+      "Silvermoon City",
+      "Shattrath City",
+      "Dalaran"
+    ]
+  }
+}

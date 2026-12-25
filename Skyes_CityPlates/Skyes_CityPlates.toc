@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: City Plates
+## Notes: Turns nameplates (including pets) off in capital cities to cut auction-house lag, and restores your previous settings when you leave. Module of Skye's WoW Assistant; /cityplates for status.
+## Author: Skye
+## Version: 0.1.0
+## Category: Combat
+## Dependencies: Skyes_WoWAssistant
+## IconTexture: Interface\AddOns\Skyes_CityPlates\icon
+## SavedVariables: CityPlatesDB
+
+Locales\en-US.lua
+Locales\zh-CN.lua
+Locales\zh-TW.lua
+Locales\detection.lua
+Skyes_CityPlates.lua

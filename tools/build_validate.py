@@ -28,7 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDON_DIRS = ["Skyes_WoWAssistant", "Skyes_RangeFacingAlert",
-              "Skyes_TankAggroDisplay", "Skyes_DeathLog", "dev"]
+              "Skyes_TankAggroDisplay", "Skyes_DeathLog",
+              "Skyes_CityPlates", "dev"]
 
 
 def run(label, cmd, required=True):

@@ -31,6 +31,7 @@
       "knownRfa": "距離與方向警告",
       "knownTad": "坦克仇恨顯示",
       "knownDeathlog": "死亡記錄",
+      "knownCityplates": "主城姓名板",
       "moduleNotInstalled": "%s — 未安裝",
       "getModulesNote": "在 CurseForge 搜尋模組名下載，或從 GitHub releases 取得。插件無法開啟連結，請用下方按鈕複製。",
       "downloadLinks.label": "模組下載連結",

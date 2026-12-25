@@ -1,5 +1,5 @@
 -- Luacheck config for SkyesWoWAddons (WoW Forever, Lua 5.1).
--- Run: luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog dev
+-- Run: luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog Skyes_CityPlates dev
 -- CI runs the same command; warnings fail the build.
 -- Generated Locales/*.lua are excluded (build_locales.py output).
 
@@ -31,6 +31,7 @@ read_globals = {
     "GameTooltip",
     "GetBuildInfo",
     "GetCursorPosition",
+    "GetCVar",
     "GetGameMessageInfo",
     "GetGuildInfo",
     "GetInstanceInfo",
@@ -50,6 +51,7 @@ read_globals = {
     "PlaySound",
     "ReloadUI",
     "SOUNDKIT",
+    "SetCVar",
     "Settings",
     "UIParent",
     "UnitAffectingCombat",
@@ -68,6 +70,7 @@ read_globals = {
     "UnitIsUnit",
     "UnitLevel",
     "UnitName",
+    "UnitOnTaxi",
     "UnitPower",
     "UnitPowerMax",
     "UnitRace",
@@ -90,6 +93,8 @@ globals = {
     RangeFacingAlertDB = { read_only = false },
     TankAggroDisplayDB = { read_only = false },
     DeathLogDB = { read_only = false },
+    CityPlatesDB = { read_only = false },
+    "SLASH_CITYPLATES1",
     "SLASH_DEATHLOG1",
     "SLASH_DEATHLOG2",
     "SLASH_RANGEFACINGALERT1",

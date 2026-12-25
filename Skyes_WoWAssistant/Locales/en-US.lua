@@ -28,6 +28,7 @@ ns.Locales["enUS"] = {
     ["settings.general"] = "General",
     ["settings.getModulesHeader"] = "Get modules",
     ["settings.getModulesNote"] = "Download modules on CurseForge (search the module name) or from GitHub releases. Addons cannot open links, so copy them with the button below.",
+    ["settings.knownCityplates"] = "City Plates",
     ["settings.knownDeathlog"] = "Death Log",
     ["settings.knownRfa"] = "Range & Facing Alert",
     ["settings.knownTad"] = "Tank Aggro Display",

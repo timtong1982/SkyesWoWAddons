@@ -406,6 +406,8 @@ local KNOWN_MODULES = {
         folder = "Skyes_TankAggroDisplay" },
     { id = "deathlog", nameKey = "settings.knownDeathlog",
         folder = "Skyes_DeathLog" },
+    { id = "cityplates", nameKey = "settings.knownCityplates",
+        folder = "Skyes_CityPlates" },
 }
 
 local function MissingModules()

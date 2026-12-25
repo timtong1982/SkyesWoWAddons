@@ -28,6 +28,7 @@ ns.Locales["zhTW"] = {
     ["settings.general"] = "通用",
     ["settings.getModulesHeader"] = "取得模組",
     ["settings.getModulesNote"] = "在 CurseForge 搜尋模組名下載，或從 GitHub releases 取得。插件無法開啟連結，請用下方按鈕複製。",
+    ["settings.knownCityplates"] = "主城姓名板",
     ["settings.knownDeathlog"] = "死亡記錄",
     ["settings.knownRfa"] = "距離與方向警告",
     ["settings.knownTad"] = "坦克仇恨顯示",

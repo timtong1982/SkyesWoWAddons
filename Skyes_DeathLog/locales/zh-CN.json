@@ -40,7 +40,7 @@
       "maxRecords.label": "最多保留记录（每类）",
       "maxRecords.tooltip": "超过此数的旧 PvP 死亡 / 组队记录会被删除。",
       "openLog.label": "死亡记录窗口",
-      "openLog.button": "打开记录",
+      "openLog.button": "打开死亡记录 >>",
       "openLog.tooltip": "打开 PvP / 组队副本 / 治疗窗口（同 /deathlog）。",
       "clearData.label": "清除全部死亡记录数据",
       "clearData.button": "清除数据",
@@ -62,7 +62,7 @@
       "emptyRuns": "还没有组队记录。进一个五人或团队副本吧。",
       "emptyHealers": "还不认识任何治疗。先打一次副本。",
       "export": "导出（复制）",
-      "sync": "同步（落盘）",
+      "sync": "同步并重载界面（保存）",
       "back": "← 返回",
       "close": "关闭",
       "markAvoid": "标记避开",
@@ -128,7 +128,12 @@
       "dpsDiedFirst": "DPS 先死（站位/仇恨？）",
       "dpsPossibleLow": "可能 DPS 不足（战斗太长，治疗没蓝）",
       "dpsOk": "DPS 看起来正常",
-      "analysisUnknown": "未知"
+      "analysisUnknown": "未知",
+      "yourDeaths": "你的死亡",
+      "moreEvents": "+ 还有 %d 次死亡（见导出）",
+      "hp": "血量",
+      "mana": "蓝量",
+      "sameGuild": "同公会"
     },
     "messages": {
       "settingsUnavailable": "设置面板不可用；请用 /deathlog help。",
@@ -144,7 +149,7 @@
       "markNoTarget": "先选中一名玩家，或给出名字：/deathlog mark avoid <名字>",
       "healerMarked": "%s 已标记为本队治疗。",
       "healerNoTarget": "先选中治疗，再输入 /deathlog healer。",
-      "syncCombat": "战斗中不能同步；安全时 /reload 即可把 SavedVariables 落盘。",
+      "syncCombat": "战斗中不能同步；安全时 /reload 即可把 SavedVariables 保存。",
       "cleared": "全部死亡记录数据已清除。",
       "ratingSaved": "已保存对 %s 的评分。",
       "healerUnknownHint": "本副本未识别出治疗；下次选中治疗并输入 /deathlog healer。"
@@ -155,7 +160,7 @@
       "tabs": "打开指定标签页",
       "mark": "把目标或指定玩家标记为 avoid/caution/good/clear",
       "healer": "把目标标记为本队治疗（无职责分配的队伍）",
-      "sync": "通过 /reload 把 SavedVariables 落盘（非战斗）",
+      "sync": "通过 /reload 把 SavedVariables 保存（非战斗）",
       "export": "可复制的文本导出",
       "debug": "打印诊断信息（开关、死亡回顾/职责可读性）",
       "onOff": "启用/禁用"

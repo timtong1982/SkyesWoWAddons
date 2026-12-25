@@ -41,7 +41,7 @@
       "maxRecords.label": "Max records kept (per ledger)",
       "maxRecords.tooltip": "Oldest PvP deaths / group runs are pruned beyond this.",
       "openLog.label": "Death log window",
-      "openLog.button": "Open log",
+      "openLog.button": "Open Death Log >>",
       "openLog.tooltip": "Open the PvP / Group Runs / Healers window (same as /deathlog).",
       "clearData.label": "Clear all Death Log data",
       "clearData.button": "Clear data",
@@ -63,7 +63,7 @@
       "emptyRuns": "No group runs recorded yet. Enter a 5-man or raid instance.",
       "emptyHealers": "No healers known yet. Run a dungeon first.",
       "export": "Export (copy)",
-      "sync": "Sync (flush)",
+      "sync": "Sync + Reload UI (save)",
       "back": "← Back",
       "close": "Close",
       "markAvoid": "Mark Avoid",
@@ -129,7 +129,12 @@
       "dpsDiedFirst": "DPS died first (positioning/aggro?)",
       "dpsPossibleLow": "possible low DPS (long fight, healer OOM)",
       "dpsOk": "DPS looks OK",
-      "analysisUnknown": "unknown"
+      "analysisUnknown": "unknown",
+      "yourDeaths": "Your deaths",
+      "moreEvents": "+ %d more deaths (see export)",
+      "hp": "HP",
+      "mana": "Mana",
+      "sameGuild": "Same guild"
     },
     "messages": {
       "settingsUnavailable": "settings panel unavailable; use /deathlog help.",

@@ -209,6 +209,23 @@ local function UnitInfo(unit)
     return info
 end
 
+-- Player's own guild right now, guarded; nil when guildless/hidden.
+local function MyGuild()
+    if type(GetGuildInfo) ~= "function" then return nil end
+    local ok, guildName = pcall(GetGuildInfo, "player")
+    if not ok then return nil end
+    return SafeString(guildName)
+end
+
+-- True only for another member sharing the player's guild at
+-- snapshot time; self and unknown guilds never get the mark.
+local function SameGuild(guild, isSelf, myGuild)
+    if isSelf or not guild then return nil end
+    myGuild = myGuild or MyGuild()
+    if myGuild and guild == myGuild then return true end
+    return nil
+end
+
 -- Stable identity key for a player: GUID when known, else name.
 local function PlayerKey(guid, name)
     if guid then return guid end
@@ -285,12 +302,14 @@ end
 
 local function RosterSnapshot()
     local roster = {}
+    local myGuild = MyGuild()
     for _, token in ipairs(GroupTokens()) do
         local info = nil
         if token == "player" or not IsSelfToken(token) then
             info = UnitInfo(token)
         end
         if info and info.name then
+            local isSelf = token == "player"
             roster[#roster + 1] = {
                 name = info.name,
                 guid = info.guid,
@@ -299,6 +318,8 @@ local function RosterSnapshot()
                 race = info.race,
                 level = info.level,
                 role = info.role or "NONE",
+                guild = info.guild,
+                sameGuild = SameGuild(info.guild, isSelf, myGuild),
             }
         end
     end
@@ -350,6 +371,8 @@ local function HealerSnapshot()
         classFile = info.classFile,
         level = info.level,
         key = InfoKey(info),
+        guild = info.guild,
+        sameGuild = SameGuild(info.guild, false),
     }
     local dead = SafeBool(Safe(UnitIsDeadOrGhost, info.token))
     if dead ~= nil then snap.alive = not dead end
@@ -487,6 +510,10 @@ local function ComputeHealerStats()
         if healer and healer.key then
             local s = entry(healer.key, healer.name, healer.class,
                 healer.classFile, healer.level)
+            if healer.guild then
+                s.guild = healer.guild
+                s.sameGuild = healer.sameGuild
+            end
             s.runs = s.runs + 1
             local runCountable = 0
             for _, death in ipairs(run.deaths or {}) do
@@ -633,6 +660,8 @@ local function NewRun(ctx, healer)
             key = InfoKey(healer), name = healer.name,
             guid = healer.guid, class = healer.class,
             classFile = healer.classFile, level = healer.level,
+            guild = healer.guild,
+            sameGuild = SameGuild(healer.guild, false),
         } or nil,
         deaths = {},
         deathEvents = {},
@@ -698,6 +727,8 @@ local function CheckInstanceContext()
                     key = healerKey, name = healer.name,
                     guid = healer.guid, class = healer.class,
                     classFile = healer.classFile, level = healer.level,
+                    guild = healer.guild,
+                    sameGuild = SameGuild(healer.guild, false),
                 }
             end
             return
@@ -714,6 +745,8 @@ local function CheckInstanceContext()
                     key = healerKey, name = healer.name,
                     guid = healer.guid, class = healer.class,
                     classFile = healer.classFile, level = healer.level,
+                    guild = healer.guild,
+                    sameGuild = SameGuild(healer.guild, false),
                 }
             end
         else
@@ -799,11 +832,14 @@ local function MemberSnapshot(token)
             inRange = SafeBool(range)
         end
     end
+    local isSelf = IsSelfToken(token)
     return {
         name = info.name, guid = info.guid, key = InfoKey(info),
         class = info.class, classFile = info.classFile,
         race = info.race, level = info.level,
-        role = info.role or "NONE", isSelf = IsSelfToken(token),
+        role = info.role or "NONE", isSelf = isSelf,
+        guild = info.guild,
+        sameGuild = SameGuild(info.guild, isSelf),
         alive = dead ~= nil and (not dead) or nil,
         hpPct = hpPct, manaPct = manaPct, inRange = inRange,
     }
@@ -1478,6 +1514,19 @@ local function PvpRows()
         end
         detail = detail .. "\n" .. T("ui.history") .. ": "
             .. string.format(T("ui.timesKilled"), times)
+        local helpers, maxDamage = {}, 1
+        for _, h in ipairs(r.helpers or {}) do
+            if (h.damage or 0) > maxDamage then
+                maxDamage = h.damage
+            end
+        end
+        for _, h in ipairs(r.helpers or {}) do
+            helpers[#helpers + 1] = {
+                name = h.name, classFile = h.classFile,
+                damage = h.damage or 0,
+                pct = math.floor((h.damage or 0) / maxDamage * 100),
+            }
+        end
         rows[#rows + 1] = {
             badge = times >= 3 and T("common.nemesis") or ("x" .. times),
             badgeKind = times >= 3 and "nemesis" or "seen",
@@ -1486,6 +1535,21 @@ local function PvpRows()
             meta = meta,
             right = FormatDate(r.epoch),
             detail = detail,
+            visual = {
+                kind = "pvp",
+                headline = T("ui.killingBlow") .. ": "
+                    .. KillingBlowText(r.killingBlow),
+                lines = { T("ui.where") .. ": " .. PlaceText({
+                    zone = r.zone, subzone = r.subzone,
+                    x = r.x, y = r.y }) },
+                helpers = helpers,
+                bars = { {
+                    label = T("ui.history"),
+                    pct = math.min(100, times * 20),
+                    value = string.format(T("ui.timesKilled"), times),
+                    color = { 0.55, 0.25, 0.65 },
+                } },
+            },
         }
     end
     local summary = string.format(T("ui.summaryPvp"), #db.pvp,
@@ -1514,6 +1578,16 @@ local function PctText(pct)
     return T("common.unknown")
 end
 
+-- " <Guild>" plus same-guild marker, for detail/export text.
+local function GuildText(member)
+    if not member or not member.guild then return "" end
+    local text = " <" .. member.guild .. ">"
+    if member.sameGuild then
+        text = text .. " [" .. T("ui.sameGuild") .. "]"
+    end
+    return text
+end
+
 local function SnapshotLine(member)
     return string.format(T("ui.snapshotLine"),
         member.name or T("common.unknown"),
@@ -1522,7 +1596,7 @@ local function SnapshotLine(member)
         PctText(member.manaPct),
         member.alive == false and T("ui.dead")
             or member.alive == true and T("ui.alive")
-            or T("common.unknown"))
+            or T("common.unknown")) .. GuildText(member)
 end
 
 local function RunRows()
@@ -1548,6 +1622,7 @@ local function RunRows()
             meta = meta .. " (" .. LevelClassText(healer.level,
                 healer.class) .. ")"
         end
+        meta = meta .. GuildText(healer)
         local lines = {}
         for j, death in ipairs(deaths) do
             local line = "#" .. j .. " " .. FormatDate(death.epoch)
@@ -1581,7 +1656,8 @@ local function RunRows()
                     .. RoleText(dead.role) .. ", "
                     .. LevelClassText(dead.level, dead.class)
                     .. (dead.race and (", " .. dead.race) or "")
-                    .. ") " .. (event.boss or T("common.trash"))
+                    .. ")" .. GuildText(dead)
+                    .. " " .. (event.boss or T("common.trash"))
                 if event.wipe then
                     line = line .. " [" .. T("ui.wipe") .. "]"
                 end
@@ -1600,12 +1676,73 @@ local function RunRows()
             .. " | " .. T("ui.duration") .. ": "
             .. FormatDuration(run.durationSec
                 or (NowEpoch() - (run.startedEpoch or NowEpoch())))
+        local yourDeaths = {}
+        for j, death in ipairs(deaths) do
+            yourDeaths[#yourDeaths + 1] = {
+                n = j,
+                boss = death.boss or T("common.trash"),
+                blow = KillingBlowText({
+                    spellName = death.spellName,
+                    sourceName = death.sourceName,
+                    amount = death.amount,
+                    overkill = death.overkill }),
+                tag = death.countable == true and "countable"
+                    or death.countable == false and "excused"
+                    or "unknownTag",
+                healerMana = death.healer
+                    and death.healer.manaPct or nil,
+                healerAlive = death.healer
+                    and death.healer.alive or nil,
+            }
+        end
+        local events = {}
+        for ei, event in ipairs(deathEvents) do
+            if ei > 12 then break end
+            local dead = event.dead or {}
+            local members = {}
+            for _, m in ipairs(event.team or {}) do
+                local classRace = LevelClassText(m.level, m.class)
+                if m.race then
+                    classRace = classRace .. " " .. m.race
+                end
+                members[#members + 1] = {
+                    name = m.name or T("common.unknown"),
+                    classFile = m.classFile, classRace = classRace,
+                    guild = m.guild, sameGuild = m.sameGuild,
+                    role = m.role, alive = m.alive,
+                    hpPct = m.hpPct, manaPct = m.manaPct,
+                    isDeadPlayer = dead.key ~= nil
+                        and m.key == dead.key
+                        or (m.isSelf and dead.isSelf) or false,
+                }
+            end
+            events[#events + 1] = {
+                order = event.order or ei,
+                boss = event.boss or T("common.trash"),
+                time = FormatDate(event.epoch),
+                wipe = event.wipe,
+                analysis = event.analysis,
+                dead = {
+                    name = dead.name or T("common.unknown"),
+                    classFile = dead.classFile, role = dead.role,
+                    guild = dead.guild, sameGuild = dead.sameGuild,
+                },
+                members = members,
+            }
+        end
         rows[#rows + 1] = {
             badge = badge, badgeKind = badgeKind,
             name = run.instanceName or T("common.unknown"),
             meta = meta,
             right = FormatDate(run.startedEpoch),
             detail = table.concat(lines, "\n"),
+            visual = {
+                kind = "run",
+                yourDeaths = yourDeaths,
+                events = events,
+                moreEvents = math.max(0, #deathEvents - #events),
+                footer = lines[#lines],
+            },
         }
     end
     local summary = string.format(T("ui.summaryRuns"), #db.runs,
@@ -1622,7 +1759,8 @@ local function HealerRows()
         if s.tier == "good" then good = good + 1 end
         local perRun = s.runs > 0
             and string.format("%.2f", s.deaths / s.runs) or "0.00"
-        local meta = LevelClassText(s.level, s.class) .. " | "
+        local meta = LevelClassText(s.level, s.class)
+            .. GuildText(s) .. " | "
             .. string.format(T("ui.runsTogether"), s.runs) .. " | "
             .. string.format(T("ui.deaths"), s.deaths) .. " ("
             .. s.countable .. " " .. T("ui.countable") .. ")"
@@ -1636,6 +1774,7 @@ local function HealerRows()
         if s.note and s.note ~= "" then
             detail = detail .. "\n" .. T("ui.note") .. ": " .. s.note
         end
+        local perRunNum = s.runs > 0 and s.deaths / s.runs or 0
         rows[#rows + 1] = {
             badge = T("common." .. s.tier), badgeKind = s.tier,
             name = s.name or T("common.unknown"),
@@ -1643,6 +1782,44 @@ local function HealerRows()
             meta = meta,
             right = string.format(T("ui.perRun"), perRun),
             detail = detail,
+            visual = {
+                kind = "healer",
+                lines = {
+                    T("ui.lastRun") .. ": "
+                        .. (s.lastInstance or T("common.unknown"))
+                        .. ", " .. FormatDate(s.lastEpoch)
+                        .. " | " .. (s.tierSource == "manual"
+                            and T("ui.sourceManual")
+                            or T("ui.sourceStats")),
+                },
+                bars = {
+                    { label = T("ui.tabRuns"),
+                        pct = math.min(100, s.runs * 10),
+                        value = tostring(s.runs),
+                        color = { 0.35, 0.45, 0.7 } },
+                    { label = string.format(T("ui.perRun"), ""),
+                        pct = math.min(100,
+                            math.floor(perRunNum / 3 * 100)),
+                        value = perRun,
+                        color = perRunNum >= 2
+                            and { 0.75, 0.2, 0.15 }
+                            or perRunNum >= 1
+                            and { 0.85, 0.6, 0.15 }
+                            or { 0.25, 0.65, 0.35 } },
+                    { label = T("ui.countable"),
+                        pct = s.deaths > 0 and math.floor(
+                            s.countable / s.deaths * 100) or 0,
+                        value = s.countable .. "/" .. s.deaths,
+                        color = { 0.75, 0.35, 0.2 } },
+                    { label = T("ui.cleanRuns"),
+                        pct = s.runs > 0 and math.floor(
+                            s.cleanRuns / s.runs * 100) or 0,
+                        value = s.cleanRuns .. "/" .. s.runs,
+                        color = { 0.25, 0.65, 0.35 } },
+                },
+                note = s.note and s.note ~= ""
+                    and (T("ui.note") .. ": " .. s.note) or nil,
+            },
             healerKey = s.key, healerName = s.name,
             healerClass = s.class, healerClassFile = s.classFile,
             healerLevel = s.level,
@@ -1651,6 +1828,312 @@ local function HealerRows()
     local summary = string.format(T("ui.summaryHealers"), #healers,
         avoid, caution, good)
     return rows, summary, T("ui.emptyHealers")
+end
+
+-- Visual detail rendering -----------------------------------------------------
+-- Expanded rows render cards/chips/bars from data.visual instead of
+-- the text detail (which stays for export). Pooled textures/labels
+-- per row, positioned from the detail top; returns height consumed.
+-- No OnUpdate, no polling: layout happens in RefreshLogWindow.
+
+local VIS_X, VIS_W = 12, 588
+local MAX_MEMBER_ROWS = 12
+local VERDICT_COLORS = {
+    ok = { 0.16, 0.45, 0.28 }, caution = { 0.62, 0.42, 0.08 },
+    bad = { 0.62, 0.15, 0.12 }, unknown = { 0.32, 0.32, 0.32 },
+}
+local VERDICT_KIND = {
+    ok = "ok", lowMana = "caution", possibleAggroLoss = "caution",
+    diedFirst = "caution", lowHp = "caution", dead = "bad",
+    oom = "bad", outOfRange = "bad", possibleMiss = "bad",
+    spike = "bad", died = "bad", possibleLow = "bad",
+    unknown = "unknown",
+}
+local ROLE_BADGE = {
+    TANK = { "T", 0.25, 0.4, 0.75 },
+    HEALER = { "H", 0.18, 0.55, 0.34 },
+    DAMAGER = { "D", 0.7, 0.3, 0.2 },
+}
+
+local function VTex(row, pool, layer, sub, x, y, w, h, r, g, b, a)
+    row.vCount[pool] = row.vCount[pool] + 1
+    local tex = row[pool][row.vCount[pool]]
+    if not tex then
+        tex = row:CreateTexture(nil, layer, nil, sub)
+        row[pool][row.vCount[pool]] = tex
+    end
+    tex:ClearAllPoints()
+    tex:SetPoint("TOPLEFT", row, "TOPLEFT", x, y)
+    tex:SetSize(w, h)
+    tex:SetColorTexture(r, g, b, a or 1)
+    tex:Show()
+    return tex
+end
+
+local function VLabel(row, x, y, w, size, r, g, b, justify, text)
+    row.vCount.vLab = row.vCount.vLab + 1
+    local label = row.vLab[row.vCount.vLab]
+    if not label then
+        label = MakeLabel(row, size, r, g, b)
+        row.vLab[row.vCount.vLab] = label
+    end
+    label:ClearAllPoints()
+    label:SetPoint("TOPLEFT", row, "TOPLEFT", x, y)
+    label:SetWidth(w)
+    label:SetHeight(size + 4)
+    label:SetJustifyH(justify or "LEFT")
+    label:SetTextColor(r, g, b)
+    SetFont(label, size)
+    label:SetText(text or "")
+    label:Show()
+    return label
+end
+
+-- Horizontal bar with % (or custom) text inside, right-aligned.
+local function VBar(row, x, y, w, h, pct, r, g, b, text)
+    VTex(row, "vBarBg", "ARTWORK", 0, x, y, w, h, 0.16, 0.15, 0.14, 1)
+    if pct then
+        local fill = math.max(0, math.min(100, pct)) / 100
+        if fill > 0 then
+            VTex(row, "vBarFill", "ARTWORK", 1, x, y,
+                math.max(2, w * fill), h, r, g, b, 1)
+        end
+    end
+    VLabel(row, x + 2, y - 1, w - 4, 10, 1, 1, 1, "RIGHT",
+        text or (pct and (pct .. "%") or "?"))
+end
+
+local function VChip(row, x, y, w, h, color, text, size)
+    VTex(row, "vChip", "ARTWORK", 2, x, y, w, h,
+        color[1], color[2], color[3], 1)
+    VLabel(row, x + 4, y - 2, w - 8, size or 11, 1, 1, 1,
+        "CENTER", text)
+end
+
+local SAME_GUILD_COLOR = { 0.72, 0.53, 0.1 }
+
+-- Guild column: gold same-guild chip + guild name, or plain gray
+-- guild name. Width w total; text truncates to fit.
+local function VGuild(row, x, y, w, guild, sameGuild, chipW)
+    if sameGuild then
+        VChip(row, x, y, chipW, 15, SAME_GUILD_COLOR,
+            T("ui.sameGuild"), 10)
+        if guild then
+            VLabel(row, x + chipW + 3, y - 1, w - chipW - 3, 11,
+                0.85, 0.72, 0.4, "LEFT", "<" .. guild .. ">")
+        end
+    elseif guild then
+        VLabel(row, x, y - 1, w, 11, 0.62, 0.6, 0.56, "LEFT",
+            "<" .. guild .. ">")
+    end
+end
+
+local function HpColor(pct)
+    if not pct then return 0.4, 0.4, 0.4 end
+    if pct >= 60 then return 0.2, 0.65, 0.3 end
+    if pct >= 30 then return 0.85, 0.65, 0.15 end
+    return 0.8, 0.2, 0.15
+end
+
+local function VerdictChip(row, x, y, w, role, analysis)
+    local code = analysis and analysis[role] or "unknown"
+    local kind = VERDICT_KIND[code] or "unknown"
+    local key = ANALYSIS_KEYS[role][code] or "ui.analysisUnknown"
+    local label = T("ui.analysis" .. role:sub(1, 1):upper()
+        .. role:sub(2)) .. ": " .. T(key)
+    VChip(row, x, y, w, 18, VERDICT_COLORS[kind], label, 11)
+end
+
+local function RenderRunVisual(row, visual, top)
+    local y = top
+    if #visual.yourDeaths > 0 then
+        VLabel(row, VIS_X, y, VIS_W, 12, 1, 0.82, 0.35, "LEFT",
+            T("ui.yourDeaths"))
+        y = y - 18
+        for _, d in ipairs(visual.yourDeaths) do
+            local color = d.tag == "countable"
+                and VERDICT_COLORS.bad
+                or d.tag == "excused" and VERDICT_COLORS.ok
+                or VERDICT_COLORS.unknown
+            VChip(row, VIS_X, y, 92, 17, color,
+                "#" .. d.n .. " " .. T("ui." .. d.tag), 11)
+            VLabel(row, VIS_X + 98, y - 2, 318, 12,
+                0.92, 0.9, 0.86, "LEFT",
+                d.boss .. " - " .. d.blow)
+            if d.healerAlive == false then
+                VChip(row, VIS_X + 424, y, 164, 17,
+                    VERDICT_COLORS.bad,
+                    T("ui.healer") .. ": " .. T("ui.dead"), 11)
+            elseif d.healerMana then
+                VLabel(row, VIS_X + 424, y - 2, 52, 11,
+                    0.75, 0.72, 0.68, "LEFT", T("ui.mana"))
+                VBar(row, VIS_X + 478, y - 3, 110, 11,
+                    d.healerMana, 0.25, 0.45, 0.9)
+            end
+            y = y - 21
+        end
+        y = y - 4
+    end
+    if #visual.events > 0 then
+        VLabel(row, VIS_X, y, VIS_W, 12, 1, 0.82, 0.35, "LEFT",
+            T("ui.deathTimeline"))
+        y = y - 18
+        for _, event in ipairs(visual.events) do
+            local members = event.members
+            local shown = math.min(#members, MAX_MEMBER_ROWS)
+            local cardH = 24 + 22 + shown * 18
+                + (#members > shown and 16 or 0) + 6
+            VTex(row, "vCard", "ARTWORK", -2, VIS_X, y,
+                VIS_W, cardH, 0.14, 0.12, 0.1, 1)
+            local dead = event.dead
+            VChip(row, VIS_X + 6, y - 4, 36, 17,
+                VERDICT_COLORS.bad, "#" .. event.order, 11)
+            local nr, ng, nb = NameColor(dead.classFile)
+            VLabel(row, VIS_X + 46, y - 5, 116, 13, nr, ng, nb,
+                "LEFT", dead.name)
+            local badge = ROLE_BADGE[dead.role]
+            if badge then
+                VChip(row, VIS_X + 166, y - 4, 60, 17,
+                    { badge[2], badge[3], badge[4] },
+                    RoleText(dead.role), 11)
+            end
+            VGuild(row, VIS_X + 230, y - 5, 124, dead.guild,
+                dead.sameGuild, 64)
+            if event.wipe then
+                VChip(row, VIS_X + 358, y - 4, 50, 17,
+                    VERDICT_COLORS.bad, T("ui.wipe"), 11)
+            end
+            VLabel(row, VIS_X + 412, y - 5, VIS_W - 418, 11,
+                0.75, 0.72, 0.68, "RIGHT",
+                event.boss .. "  " .. event.time)
+            local chipY = y - 26
+            local chipW = (VIS_W - 12 - 12) / 3
+            VerdictChip(row, VIS_X + 6, chipY, chipW,
+                "healer", event.analysis)
+            VerdictChip(row, VIS_X + 12 + chipW, chipY, chipW,
+                "tank", event.analysis)
+            VerdictChip(row, VIS_X + 18 + chipW * 2, chipY, chipW,
+                "dps", event.analysis)
+            local my = chipY - 22
+            for i = 1, shown do
+                local m = members[i]
+                local dim = m.alive == false
+                if m.isDeadPlayer then
+                    VTex(row, "vCard", "ARTWORK", -1, VIS_X + 3, my + 1,
+                        VIS_W - 6, 17, 0.3, 0.12, 0.1, 0.85)
+                end
+                local rb = ROLE_BADGE[m.role]
+                if rb then
+                    VChip(row, VIS_X + 6, my, 18, 15,
+                        { rb[2], rb[3], rb[4] }, rb[1], 10)
+                else
+                    VChip(row, VIS_X + 6, my, 18, 15,
+                        VERDICT_COLORS.unknown, "-", 10)
+                end
+                local mr, mg, mb = NameColor(m.classFile)
+                if dim then mr, mg, mb = mr * 0.55, mg * 0.55, mb * 0.55 end
+                VLabel(row, VIS_X + 28, my - 1, 100, 12,
+                    mr, mg, mb, "LEFT", m.name)
+                VLabel(row, VIS_X + 130, my - 1, 78, 11,
+                    0.62, 0.6, 0.56, "LEFT", m.classRace)
+                VGuild(row, VIS_X + 210, my, 120, m.guild,
+                    m.sameGuild, 62)
+                local hr, hg, hb = HpColor(m.hpPct)
+                VBar(row, VIS_X + 334, my - 2, 92, 11,
+                    m.hpPct, hr, hg, hb)
+                VBar(row, VIS_X + 430, my - 2, 62, 11,
+                    m.manaPct, 0.25, 0.45, 0.9)
+                if m.alive == false then
+                    VChip(row, VIS_X + 496, my, 86, 15,
+                        VERDICT_COLORS.bad, T("ui.dead"), 10)
+                elseif m.alive == true then
+                    VTex(row, "vChip", "ARTWORK", 2, VIS_X + 500,
+                        my - 3, 9, 9, 0.25, 0.8, 0.35, 1)
+                    VLabel(row, VIS_X + 513, my - 1, 69, 11,
+                        0.7, 0.85, 0.7, "LEFT", T("ui.alive"))
+                else
+                    VLabel(row, VIS_X + 496, my - 1, 86, 11,
+                        0.6, 0.6, 0.6, "CENTER",
+                        T("common.unknown"))
+                end
+                my = my - 18
+            end
+            if #members > shown then
+                VLabel(row, VIS_X + 30, my, VIS_W - 36, 11,
+                    0.75, 0.72, 0.68, "LEFT",
+                    string.format(T("ui.moreEvents"),
+                        #members - shown))
+            end
+            y = y - cardH - 6
+        end
+        if visual.moreEvents > 0 then
+            VLabel(row, VIS_X, y, VIS_W, 11, 0.75, 0.72, 0.68,
+                "LEFT", string.format(T("ui.moreEvents"),
+                    visual.moreEvents))
+            y = y - 16
+        end
+    end
+    VLabel(row, VIS_X, y, VIS_W, 11, 0.75, 0.72, 0.68, "LEFT",
+        visual.footer)
+    y = y - 16
+    return top - y
+end
+
+local function RenderBarsVisual(row, visual, top)
+    local y = top
+    if visual.headline then
+        VLabel(row, VIS_X, y, VIS_W, 14, 1, 0.82, 0.35, "LEFT",
+            visual.headline)
+        y = y - 20
+    end
+    for _, line in ipairs(visual.lines or {}) do
+        VLabel(row, VIS_X, y, VIS_W, 12, 0.9, 0.88, 0.84,
+            "LEFT", line)
+        y = y - 17
+    end
+    for _, bar in ipairs(visual.bars or {}) do
+        VLabel(row, VIS_X, y - 1, 150, 12, 0.9, 0.88, 0.84,
+            "LEFT", bar.label)
+        VBar(row, VIS_X + 156, y - 2, 300, 13, bar.pct,
+            bar.color[1], bar.color[2], bar.color[3], bar.value)
+        y = y - 20
+    end
+    for _, helper in ipairs(visual.helpers or {}) do
+        local hr, hg, hb = NameColor(helper.classFile)
+        VLabel(row, VIS_X + 6, y - 1, 200, 12, hr, hg, hb,
+            "LEFT", helper.name)
+        VBar(row, VIS_X + 212, y - 2, 244, 12, helper.pct,
+            0.7, 0.35, 0.2, tostring(helper.damage))
+        y = y - 19
+    end
+    if visual.note then
+        VLabel(row, VIS_X, y, VIS_W, 12, 0.85, 0.8, 0.7,
+            "LEFT", visual.note)
+        y = y - 17
+    end
+    return top - y + 4
+end
+
+local function RenderVisual(row, visual, top)
+    row.vCount = { vCard = 0, vBarBg = 0, vBarFill = 0,
+        vChip = 0, vLab = 0 }
+    local height
+    if visual.kind == "run" then
+        height = RenderRunVisual(row, visual, top)
+    else
+        height = RenderBarsVisual(row, visual, top)
+    end
+    for pool, count in pairs(row.vCount) do
+        for i = count + 1, #row[pool] do row[pool][i]:Hide() end
+    end
+    return height
+end
+
+local function HideVisual(row)
+    if not row.vCount then return end
+    for pool in pairs(row.vCount) do
+        for _, item in ipairs(row[pool]) do item:Hide() end
+    end
 end
 
 local TAB_BUILDERS = { pvp = PvpRows, runs = RunRows, healers = HealerRows }
@@ -1687,6 +2170,8 @@ local function GetRow(index)
     row.detail = MakeLabel(row, 12, 0.9, 0.88, 0.84)
     row.detail:SetPoint("TOPLEFT", row, "TOPLEFT", 12, -46)
     row.detail:SetWidth(588)
+    row.vCard, row.vBarBg, row.vBarFill = {}, {}, {}
+    row.vChip, row.vLab = {}, {}
     row.markButtons = {}
     local marks = { "avoid", "caution", "good", "clear" }
     for i, mark in ipairs(marks) do
@@ -1726,6 +2211,7 @@ RefreshLogWindow = function()
         row.meta:SetText("")
         row.right:SetText("")
         row.detail:SetText("")
+        HideVisual(row)
         for _, b in ipairs(row.markButtons) do b:Hide() end
         row:SetScript("OnClick", nil)
         row:Show()
@@ -1734,11 +2220,19 @@ RefreshLogWindow = function()
     for i, data in ipairs(rows) do
         local row = GetRow(i)
         local expanded = expandedRow == i
-        local height = 44
-            + (expanded and DetailHeight(data.detail,
-                data.healerKey ~= nil) or 0)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", logScrollChild, "TOPLEFT", 4, y)
+        local height = 44
+        if expanded and data.visual then
+            height = height + RenderVisual(row, data.visual, -48)
+                + (data.healerKey and 36 or 6)
+        elseif expanded then
+            HideVisual(row)
+            height = height + DetailHeight(data.detail,
+                data.healerKey ~= nil)
+        else
+            HideVisual(row)
+        end
         row:SetHeight(height)
         local bc = BADGE_COLORS[data.badgeKind] or BADGE_COLORS.seen
         row.badgeBg:Show()
@@ -1748,7 +2242,8 @@ RefreshLogWindow = function()
         row.name:SetTextColor(NameColor(data.classFile))
         row.meta:SetText(data.meta)
         row.right:SetText(data.right)
-        row.detail:SetText(expanded and data.detail or "")
+        row.detail:SetText(expanded and not data.visual
+            and data.detail or "")
         local index = i
         row:SetScript("OnClick", function()
             expandedRow = expandedRow == index and -1 or index
@@ -1962,7 +2457,7 @@ local function OpenLogWindow(tab)
         scroll:SetScrollChild(logScrollChild)
         local footer = {
             { key = "ui.export", fn = ShowExport },
-            { key = "ui.sync", fn = SyncNow },
+            { key = "ui.sync", fn = SyncNow, accent = true },
             { key = "ui.back", fn = BackToPanel },
         }
         logFrame.footerButtons = {}
@@ -1971,6 +2466,10 @@ local function OpenLogWindow(tab)
             button:SetPoint("BOTTOMLEFT", logFrame, "BOTTOMLEFT",
                 14 + (i - 1) * 212, 12)
             button.localeKey = item.key
+            if item.accent then
+                button.bgTex:SetColorTexture(0.45, 0.30, 0.08, 1)
+                button.text:SetTextColor(1, 0.9, 0.6)
+            end
             logFrame.footerButtons[i] = button
         end
     end
@@ -2142,6 +2641,7 @@ local function BuildSettingsTab(_parent, helpers)
         key = "settings.openLog.label",
         buttonKey = "settings.openLog.button",
         tooltipKey = "settings.openLog.tooltip",
+        primary = true,
         onClick = function() OpenLogWindow() end,
     })
     helpers.Button({

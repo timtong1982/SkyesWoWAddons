@@ -15,6 +15,17 @@
 - Group Runs detail shows the death timeline with party snapshot
   lines; export includes snapshots and analysis; your own death
   chat line carries the short analysis hint.
+- **Visual log detail:** death timeline cards with analysis chips
+  (green/yellow/red), party rows with HP/mana bars and role badges,
+  countable/excused chips, healer stat bars, PvP helper damage
+  bars — readable at a glance instead of text walls.
+- **Guild + same-guild mark:** snapshots/roster/healer records
+  store each member's guild and whether they were in your guild
+  at that moment; same-guild members get a gold mark in the UI
+  and export.
+- Settings "Open Death Log" is a prominent gold button; the log
+  footer sync button now reads "Sync + Reload UI (save)" so the
+  reload is explicit.
 - `/deathlog debug` now probes party health/mana readability.
 
 ## 0.1.0 — 2026-12-24

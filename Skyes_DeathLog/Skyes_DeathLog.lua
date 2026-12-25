@@ -2538,6 +2538,10 @@ end
 local clearArmed = false
 
 local function BuildSettingsTab(_parent, helpers)
+    helpers.Header({ key = "settings.introTitle" })
+    helpers.Note({ key = "settings.introWhat" })
+    helpers.Note({ key = "settings.introRuns" })
+    helpers.Note({ key = "settings.introTerms" })
     local function Checkbox(key)
         helpers.Checkbox({
             key = "settings." .. key .. ".label",

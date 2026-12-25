@@ -9,6 +9,9 @@
   Clear data clears only the current character.
 - Healer stat bar labels clarified: Runs / Deaths per run /
   Countable deaths / Clean runs.
+- Settings tab opens with a brief plain-language intro: what
+  Death Log records, what each tab shows, and what countable /
+  excused / deaths-per-run mean.
 
 ## 0.2.0 — 2026-12-24
 

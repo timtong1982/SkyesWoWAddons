@@ -22,6 +22,10 @@
     },
     "settings": {
       "title": "Death Log",
+      "introTitle": "What is Death Log?",
+      "introWhat": "Records who killed you in PvP and your deaths in group runs. PvP Deaths: field killers and your nemesis. BG/Arena: battleground deaths (off by default).",
+      "introRuns": "Group Runs: dungeon/raid runs, with a party snapshot and simple analysis when someone dies. Healers: stats for each healer from your runs.",
+      "introTerms": "Countable = healer could likely have saved you. Excused = healer dead, out of mana/range, or one-shot. Deaths/run = deaths / runs with that healer.",
       "enabled.label": "Enabled",
       "enabled.tooltip": "Record deaths and show heads-up warnings.",
       "pvpEnabled.label": "Log field PvP deaths",

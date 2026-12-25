@@ -43,7 +43,7 @@ local defaults = {
     recordBattlegrounds = false, -- BG/arena deaths, own tab (off)
     recordWhenHealer = false,   -- log runs where I am the healer
     ratingPrompt = true,        -- rate-the-healer prompt after a run
-    maxRecords = 500,           -- per tab, recent only (max 500)
+    maxRecords = 150,           -- per tab, recent only (max 500)
     lastTab = "healers",
 }
 
@@ -2565,7 +2565,7 @@ local function BuildSettingsTab(_parent, helpers)
     helpers.Slider({
         key = "settings.maxRecords.label",
         tooltipKey = "settings.maxRecords.tooltip",
-        min = 100, max = 500, step = 50, format = "%d",
+        min = 50, max = 500, step = 50, format = "%d",
         get = function()
             return db and db.maxRecords or defaults.maxRecords
         end,
@@ -2883,7 +2883,7 @@ driver:SetScript("OnEvent", function(_, event, ...)
                 table.insert(db.battlegrounds, 1, r)
             end
         end
-        db.maxRecords = math.max(100, math.min(
+        db.maxRecords = math.max(50, math.min(
             db.maxRecords or defaults.maxRecords, MAX_RECORDS_CAP))
         PruneAll()
         activeTab = TAB_BUILDERS[db.lastTab] and db.lastTab or "healers"

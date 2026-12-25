@@ -30,7 +30,7 @@
   PvP; existing BG/arena records migrate out of the field ledger
   on first load. `/deathlog bg` (or `arena`) opens the tab.
 - **Per-tab retention:** each tab keeps only its most recent
-  records (default and maximum 500, oldest removed first);
+  records (default 150, maximum 500, oldest removed first);
   existing settings above 500 are clamped.
 - **Export removed for privacy:** the copyable text export (footer
   button and `/deathlog export`) is gone. Records of other

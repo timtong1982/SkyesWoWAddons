@@ -91,7 +91,7 @@ deathlog`). Enable/disable the whole module on the core's General tab.
 | Record battleground/arena deaths | off | Separate BG/Arena tab when on |
 | Record runs when I am the healer | off | The ledger judges your healer, not you |
 | Rating prompt after a run | on | Avoid/Caution/OK/Good/Skip |
-| Max records kept | 500 | Per tab (max 500), most recent only, oldest removed first |
+| Max records kept | 150 | Per tab (max 500), most recent only, oldest removed first |
 
 ### Slash commands
 

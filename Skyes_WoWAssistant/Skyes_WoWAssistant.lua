@@ -421,7 +421,7 @@ local function MissingModules()
 end
 
 local linksFrame
-local function ShowLinks()
+local function ShowLinks(kind)
     if not linksFrame then
         linksFrame = CreateFrame("Frame", "Skyes_WoWAssistantLinksFrame",
             UIParent)
@@ -504,13 +504,20 @@ local function ShowLinks()
         linksFrame.closeButton = close
     end
     -- Plain informational project links only: no ads, no
-    -- donation solicitation. Addons cannot open URLs, so the
-    -- links are shown as copyable text.
-    local lines = {
-        "CurseForge: https://www.curseforge.com/wow/addons/"
-            .. "skyes-wow-assistant",
-        "GitHub: https://github.com/timtong1982/SkyesWoWAddons",
-    }
+    -- donation solicitation. Addons cannot open URLs, so each
+    -- link is shown as copyable text, one button per site so
+    -- the copied text is a single clean URL.
+    local lines
+    if kind == "github" then
+        lines = {
+            "https://github.com/timtong1982/SkyesWoWAddons",
+        }
+    else
+        lines = {
+            "https://www.curseforge.com/wow/addons/"
+                .. "skyes-wow-assistant",
+        }
+    end
     local missing = MissingModules()
     if #missing > 0 then
         lines[#lines + 1] = ""
@@ -519,19 +526,24 @@ local function ShowLinks()
             lines[#lines + 1] = T(known.nameKey) .. " ("
                 .. known.folder .. ")"
         end
-        lines[#lines + 1] =
-            "CurseForge: search the module name above"
-        lines[#lines + 1] = "GitHub releases: "
-            .. "https://github.com/timtong1982/"
-            .. "SkyesWoWAddons/releases"
+        if kind == "github" then
+            lines[#lines + 1] = "GitHub releases: "
+                .. "https://github.com/timtong1982/"
+                .. "SkyesWoWAddons/releases"
+        else
+            lines[#lines + 1] =
+                "CurseForge: search the module name above"
+        end
     end
-    linksFrame.title:SetText(T("settings.linksTitle"))
+    linksFrame.title:SetText(T(kind == "github"
+        and "settings.githubLink.title"
+        or "settings.curseforgeLink.title"))
     linksFrame.closeButton.text:SetText(T("settings.close"))
     linksFrame.edit:SetText(table.concat(lines, "\n"))
     -- Height fits the content: title (42) + one 16px row per
-    -- line (long lines may wrap once, allow 2 rows for the two
-    -- URL lines) + Close row (50). 2 project lines = 156px;
-    -- all 4 modules missing (10 lines) = 284px.
+    -- line (the long URL line may wrap once, allow 2 extra
+    -- rows) + Close row (50). 1 URL line = 156px minimum;
+    -- all 4 modules missing (8 lines) = 252px.
     local height = 42 + (#lines + 2) * 16 + 50
     if height < 156 then height = 156 end
     if height > 340 then height = 340 end
@@ -614,10 +626,16 @@ local function BuildGeneralTab(parent)
     helpers.Header({ key = "settings.linksHeader" })
     helpers.Note({ key = "settings.linksNote" })
     helpers.Button({
-        key = "settings.downloadLinks.label",
-        buttonKey = "settings.downloadLinks.button",
-        tooltipKey = "settings.downloadLinks.tooltip",
-        onClick = ShowLinks,
+        key = "settings.curseforgeLink.label",
+        buttonKey = "settings.curseforgeLink.button",
+        tooltipKey = "settings.curseforgeLink.tooltip",
+        onClick = function() ShowLinks("curseforge") end,
+    })
+    helpers.Button({
+        key = "settings.githubLink.label",
+        buttonKey = "settings.githubLink.button",
+        tooltipKey = "settings.githubLink.tooltip",
+        onClick = function() ShowLinks("github") end,
     })
 end
 

@@ -36,10 +36,14 @@
       "getModulesNote": "在 CurseForge 搜尋模組名下載，或從 GitHub releases 取得。插件無法開啟連結，請用下方按鈕複製。",
       "linksHeader": "連結",
       "linksNote": "免費開源。CurseForge 提供更新，GitHub 提供原始碼和發布包。插件無法開啟連結，請用下方按鈕複製。",
-      "downloadLinks.label": "CurseForge + GitHub 連結",
-      "downloadLinks.button": "複製連結",
-      "downloadLinks.tooltip": "顯示可複製的 CurseForge 和 GitHub 連結（以及未安裝模組的下載指引）。",
-      "linksTitle": "連結（Ctrl+C 複製）",
+      "curseforgeLink.label": "CurseForge（更新）",
+      "curseforgeLink.button": "複製 CurseForge 連結",
+      "curseforgeLink.tooltip": "顯示可複製的 CurseForge 專案連結（以及未安裝模組的下載指引）。",
+      "curseforgeLink.title": "CurseForge 連結（Ctrl+C 複製）",
+      "githubLink.label": "GitHub（原始碼 + 發布包）",
+      "githubLink.button": "複製 GitHub 連結",
+      "githubLink.tooltip": "顯示可複製的 GitHub 儲存庫連結（以及未安裝模組的下載指引）。",
+      "githubLink.title": "GitHub 連結（Ctrl+C 複製）",
       "close": "關閉"
     },
     "compartment": {

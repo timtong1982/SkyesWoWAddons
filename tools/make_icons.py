@@ -153,11 +153,38 @@ def death_log():
     return img
 
 
+def city_plates():
+    """City skyline under a crossed-out nameplate bar, gold ring --
+    mirrors Skyes_CityPlates/icon.svg."""
+    img = Image.new("RGBA", (W, W), c("#14100c"))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([8 * S, 8 * S, 504 * S, 504 * S],
+              outline=c("#c9973f"), width=12 * S)
+    for x, y, w, h in ((96, 250, 72, 176), (178, 190, 84, 236),
+                       (272, 230, 68, 196), (350, 276, 66, 150)):
+        d.rectangle([pt(x, y), pt(x + w, y + h)], fill=c("#3a2a16"),
+                    outline=c("#f5c542"), width=8 * S)
+    d.polygon([pt(220, 120), pt(178, 190), pt(262, 190)],
+              fill=c("#8a6a34"))
+    for x, y in ((116, 286), (204, 232), (232, 286), (296, 272),
+                 (374, 312)):
+        d.rectangle([pt(x, y), pt(x + 16, y + 22)], fill=c("#f5c542"))
+    d.rounded_rectangle([pt(126, 96), pt(386, 140)], radius=10 * S,
+                        fill=c("#20242c"), outline=c("#e8ddc4"),
+                        width=7 * S)
+    d.rounded_rectangle([pt(142, 110), pt(292, 126)], radius=6 * S,
+                        fill=c("#3fae5a"))
+    d.line([pt(116, 82), pt(396, 154)], fill=c("#e2483d"),
+           width=16 * S)
+    return img
+
+
 ADDONS = {
     "Skyes_WoWAssistant": wo_w_assistant,
     "Skyes_RangeFacingAlert": range_facing_alert,
     "Skyes_TankAggroDisplay": tank_aggro_display,
     "Skyes_DeathLog": death_log,
+    "Skyes_CityPlates": city_plates,
 }
 
 

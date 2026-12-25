@@ -17,7 +17,7 @@
             "type": "shell"
         },
         {
-            "command": "luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog dev",
+            "command": "luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog Skyes_CityPlates dev",
             "group": "test",
             "label": "Lint (luacheck)",
             "problemMatcher": [],

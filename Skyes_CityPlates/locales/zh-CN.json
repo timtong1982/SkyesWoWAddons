@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "clientLocales": [
+      "zhCN"
+    ]
+  },
+  "ui": {
+    "common": {
+      "on": "开",
+      "off": "关",
+      "unknown": "未知"
+    },
+    "settings": {
+      "title": "主城姓名板",
+      "introTitle": "为什么在主城关闭姓名板？",
+      "introWhy": "在主城里，尤其是拍卖行附近，成百上千的姓名板（玩家、宠物、NPC）会让游戏非常卡。",
+      "introWhat": "进入主城（暴风城、奥格瑞玛、雷霆崖等）时自动关闭姓名板，包括宠物；离开后恢复你之前的设置。",
+      "introRestore": "关闭前会先保存你原来的设置，所以在主城里登出或 /reload，离开后仍能正确恢复。",
+      "introManual": "你在主城里手动改了姓名板设置？以你的修改为准，不会被覆盖。战斗中会等脱战后再切换。",
+      "introTransport": "飞行、传送门、召唤和船只都会处理：落地后按当前区域切换，飞越主城上空不会误关。",
+      "enabled.label": "启用",
+      "enabled.tooltip": "进入主城关闭姓名板，离开后自动恢复。",
+      "chatLine.label": "私人聊天提示",
+      "chatLine.tooltip": "关闭或恢复姓名板时，在聊天框打印一条只有你能看到的提示。",
+      "headsUp.label": "屏幕中央提示",
+      "headsUp.tooltip": "进入主城关闭姓名板或离开恢复时，在屏幕中央显示提示。",
+      "restoreNow.label": "当前姓名板",
+      "restoreNow.button": "立即恢复姓名板",
+      "restoreNow.tooltip": "立即恢复保存的姓名板设置，并在离开再进入主城前保持恢复状态。"
+    },
+    "ui": {
+      "stateOff": "主城内姓名板已关",
+      "statusDisabled": "状态：已禁用——姓名板保持原样。",
+      "statusInCityOff": "状态：%s（主城）——姓名板已关闭。",
+      "statusPaused": "状态：%s（主城）——已手动恢复，离开再进入前暂停。",
+      "statusInCity": "状态：%s（主城）——姓名板开启。",
+      "statusOutside": "状态：%s——不在主城，姓名板不受影响。"
+    },
+    "messages": {
+      "platesOff": "主城（%s）：姓名板已关闭以减少卡顿，离开后自动恢复。",
+      "platesRestored": "姓名板已恢复为你之前的设置。",
+      "headsUpOff": "%s：姓名板已关闭 — 主城省帧",
+      "headsUpOffPlain": "姓名板已关闭 — 主城省帧",
+      "headsUpOn": "姓名板已恢复",
+      "enabled": "已启用。",
+      "disabled": "已禁用。",
+      "language": "语言已设为 %s。",
+      "langUsage": "用法：/cityplates lang auto|en|zhCN|zhTW",
+      "settingsUnavailable": "核心设置不可用。"
+    },
+    "commands": {
+      "title": "命令：",
+      "open": "打开主城姓名板设置",
+      "onOff": "启用/禁用",
+      "status": "显示当前区域和状态",
+      "restore": "立即恢复姓名板（暂停到重新进入主城）",
+      "debug": "打印区域/地图ID/CVar 诊断",
+      "lang": "设置共享语言 auto|en|zhCN|zhTW"
+    }
+  },
+  "detection": {
+    "cityNames": [
+      "暴风城",
+      "奥格瑞玛",
+      "铁炉堡",
+      "雷霆崖",
+      "达纳苏斯",
+      "幽暗城",
+      "埃索达",
+      "银月城",
+      "沙塔斯城",
+      "达拉然"
+    ]
+  }
+}

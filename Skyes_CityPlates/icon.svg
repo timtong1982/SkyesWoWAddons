@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#14100c"/>
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#c9973f" stroke-width="12"/>
+  <!-- City skyline -->
+  <g fill="#3a2a16" stroke="#f5c542" stroke-width="8">
+    <rect x="96" y="250" width="72" height="176"/>
+    <rect x="178" y="190" width="84" height="236"/>
+    <rect x="272" y="230" width="68" height="196"/>
+    <rect x="350" y="276" width="66" height="150"/>
+  </g>
+  <polygon points="220,120 178,190 262,190" fill="#8a6a34"/>
+  <g fill="#f5c542">
+    <rect x="116" y="286" width="16" height="22"/>
+    <rect x="204" y="232" width="16" height="22"/>
+    <rect x="232" y="286" width="16" height="22"/>
+    <rect x="296" y="272" width="16" height="22"/>
+    <rect x="374" y="312" width="16" height="22"/>
+  </g>
+  <!-- Nameplate bar, crossed out -->
+  <rect x="126" y="96" width="260" height="44" rx="10" fill="#20242c" stroke="#e8ddc4" stroke-width="7"/>
+  <rect x="142" y="110" width="150" height="16" rx="6" fill="#3fae5a"/>
+  <line x1="116" y1="82" x2="396" y2="154" stroke="#e2483d" stroke-width="16" stroke-linecap="round"/>
+</svg>

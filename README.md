@@ -30,6 +30,7 @@ and coding agents: `.agents/skills/core-modules/SKILL.md`.)
 | <img src="Skyes_RangeFacingAlert/icon.svg" width="32" alt=""> [Skyes_RangeFacingAlert](Skyes_RangeFacingAlert/) (module) | Big centre-screen warning + sound when an ability fails because the target is too far, too close, you are facing the wrong way, or you must be behind it. Only-in-combat on by default. | `/rfa` |
 | <img src="Skyes_TankAggroDisplay/icon.svg" width="32" alt=""> [Skyes_TankAggroDisplay](Skyes_TankAggroDisplay/) (module) | Aggro state on every enemy nameplate: green shield + border = on you, secure; yellow = on you but close to losing it; red = not on you. Only-in-combat on by default. | `/tad` |
 | <img src="Skyes_DeathLog/icon.svg" width="32" alt=""> [Skyes_DeathLog](Skyes_DeathLog/) (module) | Death ledger: who killed you in field PvP (when/where/player info), plus every 5-man/raid run with your deaths and the healer on duty — private healer reputation (Caution suggested, Avoid only by your mark) and a heads-up toast when a flagged healer joins. | `/deathlog` |
+| <img src="Skyes_CityPlates/icon.svg" width="32" alt=""> [Skyes_CityPlates](Skyes_CityPlates/) (module) | Nameplates off in capital cities (pets included) to cut auction-house lag; your previous settings restore when you leave, however you travel. | `/cityplates` |
 | [dev/SkyeWoWProbe](dev/SkyeWoWProbe/) | Developer diagnostic: prints client build, locale, project ID and secret-value status. Not a gameplay addon. | `/skprobe` |
 
 ## Install
@@ -93,7 +94,7 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   `.\deploy-test.ps1` / `./deploy-test.sh`. Auto-detects common WoW
   locations; first run asks for the path if needed and remembers it in
   `.wow-deploy.local.json` (gitignored). Options: `core` / `rfa` /
-  `tad` / `deathlog` / `probe` to pick addons (modules pull in
+  `tad` / `deathlog` / `cityplates` / `probe` to pick addons (modules pull in
   the core; `all` = core + all modules), `--wow-path <folder> --save`,
   `--build` (rebuild locales + icons first), `--watch` (redeploy on
   every save), `--remove-legacy` (also deletes the pre-1.0.0
@@ -102,7 +103,7 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   (`--out dist` for CI).
 - **Releasing is automatic on merge:** bump the root `VERSION` file
   (`X.Y.Z`) in your PR; when it merges to `main`, the release workflow
-  tags `vX.Y.Z`, validates, renders icons, builds all four zips and
+  tags `vX.Y.Z`, validates, renders icons, builds all five zips and
   publishes a GitHub Release. If the tag already exists it does
   nothing. Pushing a `vX.Y.Z` tag manually also works; a manual
   Actions run releases the current `VERSION` if untagged, else
@@ -119,7 +120,7 @@ Want to add a language? See [docs/localization.md](docs/localization.md).
   StyLua, Python, YAML). Format-on-save is on (StyLua for Lua);
   tasks for build/validate/lint/zips are in `.vscode/tasks.json`
   (Terminal → Run Task).
-- **Lint:** `luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog dev`
+- **Lint:** `luacheck Skyes_WoWAssistant Skyes_RangeFacingAlert Skyes_TankAggroDisplay Skyes_DeathLog Skyes_CityPlates dev`
   (config `.luacheckrc`, WoW globals whitelisted; generated
   `Locales/*.lua` excluded). CI runs luacheck + validate + luac on
   every PR; warnings fail.

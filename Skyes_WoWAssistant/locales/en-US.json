@@ -32,6 +32,7 @@
       "knownRfa": "Range & Facing Alert",
       "knownTad": "Tank Aggro Display",
       "knownDeathlog": "Death Log",
+      "knownCityplates": "City Plates",
       "moduleNotInstalled": "%s — not installed",
       "getModulesNote": "Download modules on CurseForge (search the module name) or from GitHub releases. Addons cannot open links, so copy them with the button below.",
       "downloadLinks.label": "Module download links",

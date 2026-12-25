@@ -37,6 +37,7 @@ ADDONS = {
     "Skyes_RangeFacingAlert": ROOT / "Skyes_RangeFacingAlert",
     "Skyes_TankAggroDisplay": ROOT / "Skyes_TankAggroDisplay",
     "Skyes_DeathLog": ROOT / "Skyes_DeathLog",
+    "Skyes_CityPlates": ROOT / "Skyes_CityPlates",
     "SkyeWoWProbe": ROOT / "dev" / "SkyeWoWProbe",
 }
 ALIASES = {
@@ -50,6 +51,8 @@ ALIASES = {
     "skyes_tankaggrodisplay": "Skyes_TankAggroDisplay",
     "deathlog": "Skyes_DeathLog", "dl": "Skyes_DeathLog",
     "skyes_deathlog": "Skyes_DeathLog",
+    "cityplates": "Skyes_CityPlates", "plates": "Skyes_CityPlates",
+    "skyes_cityplates": "Skyes_CityPlates",
     "probe": "SkyeWoWProbe", "skyeprobe": "SkyeWoWProbe",
     "skyewowprobe": "SkyeWoWProbe",
 }
@@ -286,12 +289,13 @@ def main():
         key = token.lower()
         if key == "all":
             names += [CORE, "Skyes_RangeFacingAlert",
-                      "Skyes_TankAggroDisplay", "Skyes_DeathLog"]
+                      "Skyes_TankAggroDisplay", "Skyes_DeathLog",
+                      "Skyes_CityPlates"]
         elif key in ALIASES:
             names.append(ALIASES[key])
         else:
             sys.exit(f"error: unknown addon {token!r} "
-                     "(use all, core, rfa, tad, deathlog, probe)")
+                     "(use all, core, rfa, tad, deathlog, cityplates, probe)")
     # Modules depend on the core; deploying one without it would
     # leave a broken install, so always pull the core in first.
     if any(n.startswith("Skyes_") and n != CORE for n in names) \

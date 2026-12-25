@@ -28,6 +28,7 @@ ns.Locales["zhCN"] = {
     ["settings.general"] = "通用",
     ["settings.getModulesHeader"] = "获取模块",
     ["settings.getModulesNote"] = "在 CurseForge 搜索模块名下载，或从 GitHub releases 获取。插件无法打开链接，请用下方按钮复制。",
+    ["settings.knownCityplates"] = "主城姓名板",
     ["settings.knownDeathlog"] = "死亡记录",
     ["settings.knownRfa"] = "距离与方向警告",
     ["settings.knownTad"] = "坦克仇恨显示",

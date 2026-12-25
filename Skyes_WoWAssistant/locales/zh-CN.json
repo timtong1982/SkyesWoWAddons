@@ -34,10 +34,12 @@
       "knownCityplates": "主城姓名板",
       "moduleNotInstalled": "%s — 未安装",
       "getModulesNote": "在 CurseForge 搜索模块名下载，或从 GitHub releases 获取。插件无法打开链接，请用下方按钮复制。",
-      "downloadLinks.label": "模块下载链接",
+      "linksHeader": "链接",
+      "linksNote": "免费开源。CurseForge 提供更新，GitHub 提供源码和发布包。插件无法打开链接，请用下方按钮复制。",
+      "downloadLinks.label": "CurseForge + GitHub 链接",
       "downloadLinks.button": "复制链接",
-      "downloadLinks.tooltip": "显示未安装模块的可复制下载链接。",
-      "linksTitle": "模块下载链接（Ctrl+C 复制）",
+      "downloadLinks.tooltip": "显示可复制的 CurseForge 和 GitHub 链接（以及未安装模块的下载指引）。",
+      "linksTitle": "链接（Ctrl+C 复制）",
       "close": "关闭"
     },
     "compartment": {

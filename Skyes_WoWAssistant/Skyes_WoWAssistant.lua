@@ -18,7 +18,7 @@ local PREFIX = "|cffd4a85a[Skye]|r "
 -- Core version, kept in sync with the .toc Version. Modules may
 -- declare minCoreVersion in RegisterModule; the core warns at login
 -- when a module needs a newer core than the one installed.
-local CORE_VERSION = "1.3.0"
+local CORE_VERSION = "1.4.0"
 
 local function VersionLess(a, b)
     local function parts(v)
@@ -421,7 +421,7 @@ local function MissingModules()
 end
 
 local linksFrame
-local function ShowDownloadLinks()
+local function ShowLinks()
     if not linksFrame then
         linksFrame = CreateFrame("Frame", "Skyes_WoWAssistantLinksFrame",
             UIParent)
@@ -472,16 +472,28 @@ local function ShowDownloadLinks()
         close:SetScript("OnClick", function() linksFrame:Hide() end)
         linksFrame.closeButton = close
     end
-    local lines = {}
-    for _, known in ipairs(MissingModules()) do
-        lines[#lines + 1] = T(known.nameKey) .. " (" .. known.folder
-            .. ")"
+    -- Plain informational project links only: no ads, no
+    -- donation solicitation. Addons cannot open URLs, so the
+    -- links are shown as copyable text.
+    local lines = {
+        "CurseForge: https://www.curseforge.com/wow/addons/"
+            .. "skyes-wow-assistant",
+        "GitHub: https://github.com/timtong1982/SkyesWoWAddons",
+    }
+    local missing = MissingModules()
+    if #missing > 0 then
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = T("settings.getModulesHeader") .. ":"
+        for _, known in ipairs(missing) do
+            lines[#lines + 1] = T(known.nameKey) .. " ("
+                .. known.folder .. ")"
+        end
+        lines[#lines + 1] =
+            "CurseForge: search the module name above"
+        lines[#lines + 1] = "GitHub releases: "
+            .. "https://github.com/timtong1982/"
+            .. "SkyesWoWAddons/releases"
     end
-    lines[#lines + 1] = ""
-    lines[#lines + 1] =
-        "CurseForge: search the module name above"
-    lines[#lines + 1] =
-        "GitHub: https://github.com/timtong1982/SkyesWoWAddons/releases"
     linksFrame.title:SetText(T("settings.linksTitle"))
     linksFrame.closeButton.text:SetText(T("settings.close"))
     linksFrame.edit:SetText(table.concat(lines, "\n"))
@@ -549,13 +561,15 @@ local function BuildGeneralTab(parent)
             })
         end
         helpers.Note({ key = "settings.getModulesNote" })
-        helpers.Button({
-            key = "settings.downloadLinks.label",
-            buttonKey = "settings.downloadLinks.button",
-            tooltipKey = "settings.downloadLinks.tooltip",
-            onClick = ShowDownloadLinks,
-        })
     end
+    helpers.Header({ key = "settings.linksHeader" })
+    helpers.Note({ key = "settings.linksNote" })
+    helpers.Button({
+        key = "settings.downloadLinks.label",
+        buttonKey = "settings.downloadLinks.button",
+        tooltipKey = "settings.downloadLinks.tooltip",
+        onClick = ShowLinks,
+    })
 end
 
 local function SelectTab(id)

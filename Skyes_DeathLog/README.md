@@ -18,7 +18,9 @@ client locale automatically.
 open world: killer name, class/race/level/guild/faction (when seen
 before the death), time, zone/subzone and map coordinates, killing
 spell and damage, who helped, and how many times that player has
-killed you. Battleground/arena deaths are off by default (setting).
+killed you. Battleground/arena deaths are off by default; when
+enabled they go to their own **BG / Arena** tab, separate from
+field PvP.
 
 **Group runs (5-man / raid).** Every instance run is recorded — even
 clean runs, because without them every healer looks bad. When you are
@@ -26,8 +28,11 @@ not the healer and die, the death is logged with time, boss or trash,
 what killed you, and the healer on duty (name/class/level, alive,
 mana, in range). Each death is tagged **countable** or **excused**
 (healer dead / OOM / out of range / one-shot / wipe already happening)
-so the evidence is separated from the verdict. Party deaths, healer
-deaths and boss kills are counted per run; if the healer changes
+so the evidence is separated from the verdict. **Anyone's** death
+in the run snapshots the whole team (class/race/level/role/health/
+mana) with healer/tank/DPS analysis hints — event-driven, no
+polling. Party deaths, healer deaths and boss kills are counted
+per run; if the healer changes
 mid-run, a new run segment starts.
 
 **Healer reputation.** Per healer: runs together, your deaths per
@@ -59,10 +64,13 @@ the Sync button reloads the UI out of combat to flush them.
 ## How to use
 
 `/deathlog` (or `/dl`) opens the log window: **PvP Deaths**,
-**Group Runs** and **Healers** tabs, dense rows, click a row to
+**BG / Arena**, **Group Runs** and **Healers** tabs, dense rows,
+click a row to
 expand details. In the Healers tab you can Mark Avoid / Caution /
-Good / Clear. Footer: **Export** (copyable text), **Sync** (flush
-SavedVariables via `/reload`), **Settings** (core tab).
+Good / Clear. Footer: **Sync + Reload UI (save)** (flush
+SavedVariables via `/reload`) and **Back** (core settings tab).
+Records are private and local only — there is no export or sharing
+of other players' data.
 
 After a run with deaths you may get a quiet rating prompt
 (Avoid / Caution / OK / Good / Skip) — your mark always overrides
@@ -77,23 +85,23 @@ deathlog`). Enable/disable the whole module on the core's General tab.
 | Enabled | on | Master switch |
 | Log field PvP deaths | on | Open-world player kills |
 | Log group runs | on | 5-man/raid runs + your deaths |
+| Party death snapshots | on | Team snapshot + role analysis on any death |
 | Chat line on death / warning | on | Private, only you see it |
 | Heads-up toast | on | Warns when a flagged healer joins |
-| Record battleground/arena deaths | off | Field PvP only by default |
+| Record battleground/arena deaths | off | Separate BG/Arena tab when on |
 | Record runs when I am the healer | off | The ledger judges your healer, not you |
 | Rating prompt after a run | on | Avoid/Caution/OK/Good/Skip |
-| Max records kept | 500 | Per ledger, oldest pruned |
+| Max records kept | 150 | Per tab (max 500), most recent only, oldest removed first |
 
 ### Slash commands
 
 | Command | What it does |
 |---|---|
 | `/deathlog` (or `/dl`) | Open the log window |
-| `/deathlog pvp` / `runs` / `healers` | Open a specific tab |
+| `/deathlog pvp` / `bg` / `runs` / `healers` | Open a specific tab (`arena` also works) |
 | `/deathlog mark avoid\|caution\|good\|clear [name]` | Mark target (or named player) |
 | `/deathlog healer` | Mark target as this group's healer (no-role groups) |
 | `/deathlog sync` | Flush SavedVariables (`/reload`, out of combat) |
-| `/deathlog export` | Copyable text export |
 | `/deathlog debug` | Diagnostics: gates, recap/role readability |
 | `/deathlog on` / `off` | Enable / disable |
 | `/deathlog lang auto\|en\|zhCN\|zhTW` | UI language (shared core setting) |

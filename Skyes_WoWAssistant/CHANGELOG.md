@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — 2026-12-24
+
+- Settings helpers: `Button` accepts `primary = true` for an
+  accent-gold, larger call-to-action button (used by Death Log's
+  "Open Death Log" button).
+
 ## 1.2.0 — 2026-12-24
 
 - Module discovery: the General tab lists known modules that are

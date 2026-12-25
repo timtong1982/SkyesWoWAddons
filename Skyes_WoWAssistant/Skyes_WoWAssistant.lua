@@ -18,7 +18,7 @@ local PREFIX = "|cffd4a85a[Skye]|r "
 -- Core version, kept in sync with the .toc Version. Modules may
 -- declare minCoreVersion in RegisterModule; the core warns at login
 -- when a module needs a newer core than the one installed.
-local CORE_VERSION = "1.2.0"
+local CORE_VERSION = "1.3.0"
 
 local function VersionLess(a, b)
     local function parts(v)
@@ -345,7 +345,7 @@ local function MakeHelpers(parent, ownerNs)
     end
 
     -- opts: key (label), buttonKey (button text) or buttonTextFn,
-    -- tooltipKey, onClick()
+    -- tooltipKey, onClick(), primary (accent gold, stands out)
     function helpers.Button(opts)
         local row = CreateFrame("Frame", nil, parent)
         row:SetSize(width, 30)
@@ -356,14 +356,22 @@ local function MakeHelpers(parent, ownerNs)
         label:SetJustifyH("LEFT")
         SetFont(label, 13)
         local button = CreateFrame("Button", nil, row)
-        button:SetSize(190, 24)
+        button:SetSize(opts.primary and 230 or 190,
+            opts.primary and 28 or 24)
         button:SetPoint("RIGHT", row, "RIGHT", -4, 0)
         local bgTex = button:CreateTexture(nil, "BACKGROUND")
         bgTex:SetAllPoints(button)
-        bgTex:SetColorTexture(0.2, 0.16, 0.1, 0.95)
+        if opts.primary then
+            bgTex:SetColorTexture(0.72, 0.53, 0.10, 1)
+        else
+            bgTex:SetColorTexture(0.2, 0.16, 0.1, 0.95)
+        end
         local buttonText = button:CreateFontString(nil, "OVERLAY")
         buttonText:SetPoint("CENTER", button, "CENTER", 0, 0)
-        SetFont(buttonText, 13)
+        SetFont(buttonText, opts.primary and 14 or 13)
+        if opts.primary then
+            buttonText:SetTextColor(0.08, 0.06, 0.02)
+        end
         local function refresh()
             label:SetText(Translate(ownerNs, opts.key))
             buttonText:SetText(opts.buttonTextFn and opts.buttonTextFn()

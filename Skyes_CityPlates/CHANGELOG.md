@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-25
+
+- Published on CurseForge (project 1904210); TOC now carries
+  `X-Curse-Project-ID` so addon managers can match updates.
+
 ## 0.1.0 — 2026-12-25
 
 - First release. New **module of Skye's WoW Assistant** (core addon

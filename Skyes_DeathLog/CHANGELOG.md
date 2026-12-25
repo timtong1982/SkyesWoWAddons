@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-25
+
+- Published on CurseForge (project 1904195); TOC now carries
+  `X-Curse-Project-ID` so addon managers can match updates.
+
 ## 0.3.0 — 2026-12-25
 
 - **Per-character records:** PvP deaths, BG/Arena deaths, group

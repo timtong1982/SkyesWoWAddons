@@ -22,6 +22,10 @@
     },
     "settings": {
       "title": "Death Log",
+      "introTitle": "What is Death Log?",
+      "introWhat": "Records who killed you in PvP and your deaths in group runs. PvP Deaths: field killers and your nemesis. BG/Arena: battleground deaths (off by default).",
+      "introRuns": "Group Runs: dungeon/raid runs, with a party snapshot and simple analysis when someone dies. Healers: stats for each healer from your runs.",
+      "introTerms": "Countable = healer could likely have saved you. Excused = healer dead, out of mana/range, or one-shot. Deaths/run = deaths / runs with that healer.",
       "enabled.label": "Enabled",
       "enabled.tooltip": "Record deaths and show heads-up warnings.",
       "pvpEnabled.label": "Log field PvP deaths",
@@ -43,13 +47,14 @@
       "openLog.label": "Death log window",
       "openLog.button": "Open Death Log >>",
       "openLog.tooltip": "Open the PvP / BG-Arena / Group Runs / Healers window (same as /deathlog).",
-      "clearData.label": "Clear all Death Log data",
+      "clearData.label": "Clear this character's Death Log data",
       "clearData.button": "Clear data",
       "clearData.confirm": "Click again to confirm",
-      "clearData.tooltip": "Deletes PvP deaths, group runs and healer marks. Settings are kept.",
+      "clearData.tooltip": "Deletes this character's PvP deaths, group runs and healer marks. Other characters and settings are kept.",
       "note": "Private and local: records stay in your SavedVariables. Nothing is announced to other players or uploaded. Avoid is only ever your manual mark.",
       "partySnapshots.label": "Party death snapshots",
-      "partySnapshots.tooltip": "When anyone dies in a dungeon/raid, record the whole team's class/race/level/role/health/mana and a healer/tank/DPS analysis hint. Event-driven, no polling."
+      "partySnapshots.tooltip": "When anyone dies in a dungeon/raid, record the whole team's class/race/level/role/health/mana and a healer/tank/DPS analysis hint. Event-driven, no polling.",
+      "perCharacterNote": "Records are per character: each character has its own PvP deaths, runs and healer marks. Settings are shared across the account."
     },
     "ui": {
       "windowTitle": "Skye's Death Log",
@@ -98,6 +103,9 @@
       "noDeaths": "clean run",
       "runsTogether": "%d runs",
       "perRun": "%s / run",
+      "runs": "Runs",
+      "deathsPerRun": "Deaths / run",
+      "countableDeaths": "Countable deaths",
       "timesKilled": "killed you %d times",
       "levelClass": "%d %s",
       "minutes": "%d min",

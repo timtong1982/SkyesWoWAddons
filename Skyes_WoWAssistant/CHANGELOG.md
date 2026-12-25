@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0 — 2026-12-25
+
+- General tab: always-visible Links section with copyable
+  CurseForge project and GitHub repository links (plain
+  informational links; addons cannot open URLs). The links box
+  also lists not-installed modules with download pointers when
+  any are missing, replacing the old missing-modules-only button.
+- Separate "Copy CurseForge link" and "Copy GitHub link"
+  buttons, each opening the links box with only that site's
+  URL (plus its download pointer when modules are missing).
+- Links popup fix: solid bordered backdrop centered on the
+  settings window at a frame level above it (it previously
+  rendered behind the panel, showing only the link text), height
+  fitted to the number of lines.
+
 ## 1.3.0 — 2026-12-24
 
 - Settings helpers: `Button` accepts `primary = true` for an

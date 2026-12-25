@@ -23,7 +23,8 @@
 -- (no chat hooks, no side channels). Display/record only: this
 -- module never casts, targets, kicks, declines or leaves for you,
 -- announces nothing to other players, and sends no addon messages.
--- Records are private, in SavedVariables, flushed by the client on
+-- Records are private and PER CHARACTER (DeathLogCharDB);
+-- settings are account-wide (DeathLogDB). Flushed by the client on
 -- /reload, logout or exit (Sync button forces that out of combat).
 -- English, Simplified Chinese (zhCN) and Traditional Chinese
 -- (zhTW, Taiwan) are bundled; UI follows the shared core language.
@@ -47,14 +48,15 @@ local defaults = {
     lastTab = "healers",
 }
 
-local db
+local db      -- account-wide settings (DeathLogDB)
+local charDb  -- per-character records (DeathLogCharDB)
 local coreEnabled = true -- core General-tab module toggle
 local debugOn = false    -- session only, /deathlog debug
 
--- Session state (never saved directly; run records live in db.runs).
+-- Session state (never saved directly; run records live in charDb.runs).
 local hostileCache = {}  -- guid -> player info seen before death
 local cacheByName = {}   -- lower(name) -> guid
-local currentRun = nil   -- run record table inside db.runs
+local currentRun = nil   -- run record table inside charDb.runs
 local currentBoss = nil  -- encounter name while a boss fight runs
 local manualHealer = nil -- { guid, name } for role-NONE groups
 local deadState = {}     -- party/raid token -> was dead (transitions)
@@ -482,14 +484,14 @@ local function Prune(list)
 end
 
 local function PruneAll()
-    Prune(db.pvp)
-    Prune(db.battlegrounds)
-    Prune(db.runs)
+    Prune(charDb.pvp)
+    Prune(charDb.battlegrounds)
+    Prune(charDb.runs)
 end
 
 local function NextId()
-    db.nextId = (db.nextId or 1) + 1
-    return db.nextId
+    charDb.nextId = (charDb.nextId or 1) + 1
+    return charDb.nextId
 end
 
 -- Healer reputation ----------------------------------------------------------
@@ -516,7 +518,7 @@ local function ComputeHealerStats()
         if level then s.level = level end
         return s
     end
-    for _, run in ipairs(db.runs) do
+    for _, run in ipairs(charDb.runs) do
         local healer = run.healer
         if healer and healer.key then
             local s = entry(healer.key, healer.name, healer.class,
@@ -548,7 +550,7 @@ local function ComputeHealerStats()
         end
     end
     -- Manual marks with no runs yet still get a row.
-    for key, mark in pairs(db.marks) do
+    for key, mark in pairs(charDb.marks) do
         local s = entry(key, mark.name, mark.class, mark.classFile,
             mark.level)
         s.mark = mark.mark
@@ -600,15 +602,15 @@ end
 local function SetMark(key, name, class, classFile, level, mark)
     if not key then return end
     if mark == "clear" then
-        db.marks[key] = nil
+        charDb.marks[key] = nil
         warnedHealers[key] = nil
         Print(string.format(T("messages.markCleared"),
             name or T("common.unknown")))
     else
-        db.marks[key] = {
+        charDb.marks[key] = {
             mark = mark, name = name, class = class,
             classFile = classFile, level = level,
-            note = db.marks[key] and db.marks[key].note or nil,
+            note = charDb.marks[key] and charDb.marks[key].note or nil,
             epoch = NowEpoch(),
         }
         warnedHealers[key] = nil -- re-warn under the new mark
@@ -681,8 +683,8 @@ local function NewRun(ctx, healer)
         bossKills = 0,
         roster = RosterSnapshot(),
     }
-    db.runs[#db.runs + 1] = run
-    Prune(db.runs)
+    charDb.runs[#charDb.runs + 1] = run
+    Prune(charDb.runs)
     return run
 end
 
@@ -746,7 +748,7 @@ local function CheckInstanceContext()
         end
         if currentRun then FinalizeRun(currentRun, false) end
         -- Adopt an unfinished run from before a /reload in here.
-        local last = db.runs[#db.runs]
+        local last = charDb.runs[#charDb.runs]
         if last and not last.finished and SameInstance(last, ctx)
             and (not last.healer or not last.healer.key
                 or not healerKey or last.healer.key == healerKey) then
@@ -772,7 +774,7 @@ local function CheckInstanceContext()
             FinalizeRun(currentRun, true)
         else
             -- Stale unfinished run from a previous session.
-            local last = db.runs[#db.runs]
+            local last = charDb.runs[#charDb.runs]
             if last and not last.finished then
                 FinalizeRun(last, false)
             end
@@ -1221,7 +1223,7 @@ local function RecordPvpDeath(snap, events)
         recap = recap,
     }
     local ledger = (snap.context == "battleground"
-        or snap.context == "arena") and db.battlegrounds or db.pvp
+        or snap.context == "arena") and charDb.battlegrounds or charDb.pvp
     ledger[#ledger + 1] = record
     Prune(ledger)
     local times = 0
@@ -1571,11 +1573,11 @@ local function PvpRows(ledger, summaryKey, emptyKey)
 end
 
 local function FieldPvpRows()
-    return PvpRows(db.pvp, "ui.summaryPvp", "ui.emptyPvp")
+    return PvpRows(charDb.pvp, "ui.summaryPvp", "ui.emptyPvp")
 end
 
 local function BattlegroundRows()
-    return PvpRows(db.battlegrounds, "ui.summaryBattlegrounds",
+    return PvpRows(charDb.battlegrounds, "ui.summaryBattlegrounds",
         "ui.emptyBattlegrounds")
 end
 
@@ -1623,8 +1625,8 @@ end
 
 local function RunRows()
     local rows, totalDeaths, cleanRuns = {}, 0, 0
-    for i = #db.runs, 1, -1 do
-        local run = db.runs[i]
+    for i = #charDb.runs, 1, -1 do
+        local run = charDb.runs[i]
         local deaths = run.deaths or {}
         totalDeaths = totalDeaths + #deaths
         if #deaths == 0 then cleanRuns = cleanRuns + 1 end
@@ -1767,7 +1769,7 @@ local function RunRows()
             },
         }
     end
-    local summary = string.format(T("ui.summaryRuns"), #db.runs,
+    local summary = string.format(T("ui.summaryRuns"), #charDb.runs,
         totalDeaths, cleanRuns)
     return rows, summary, T("ui.emptyRuns")
 end
@@ -1815,11 +1817,11 @@ local function HealerRows()
                             or T("ui.sourceStats")),
                 },
                 bars = {
-                    { label = T("ui.tabRuns"),
+                    { label = T("ui.runs"),
                         pct = math.min(100, s.runs * 10),
                         value = tostring(s.runs),
                         color = { 0.35, 0.45, 0.7 } },
-                    { label = string.format(T("ui.perRun"), ""),
+                    { label = T("ui.deathsPerRun"),
                         pct = math.min(100,
                             math.floor(perRunNum / 3 * 100)),
                         value = perRun,
@@ -1828,7 +1830,7 @@ local function HealerRows()
                             or perRunNum >= 1
                             and { 0.85, 0.6, 0.15 }
                             or { 0.25, 0.65, 0.35 } },
-                    { label = T("ui.countable"),
+                    { label = T("ui.countableDeaths"),
                         pct = s.deaths > 0 and math.floor(
                             s.countable / s.deaths * 100) or 0,
                         value = s.countable .. "/" .. s.deaths,
@@ -2521,7 +2523,7 @@ ShowRatingPrompt = function(run)
                 SetMark(healer.key, healer.name, healer.class,
                     healer.classFile, healer.level, choice)
             elseif choice == "ok" and healer.key then
-                db.marks[healer.key] = nil
+                charDb.marks[healer.key] = nil
                 Print(string.format(T("messages.ratingSaved"),
                     healer.name or T("common.unknown")))
                 if RefreshLogWindow then RefreshLogWindow() end
@@ -2536,6 +2538,19 @@ end
 local clearArmed = false
 
 local function BuildSettingsTab(_parent, helpers)
+    -- Primary action first: immediately accessible at the top
+    -- of the panel without scrolling past intro/toggles.
+    helpers.Button({
+        key = "settings.openLog.label",
+        buttonKey = "settings.openLog.button",
+        tooltipKey = "settings.openLog.tooltip",
+        primary = true,
+        onClick = function() OpenLogWindow() end,
+    })
+    helpers.Header({ key = "settings.introTitle" })
+    helpers.Note({ key = "settings.introWhat" })
+    helpers.Note({ key = "settings.introRuns" })
+    helpers.Note({ key = "settings.introTerms" })
     local function Checkbox(key)
         helpers.Checkbox({
             key = "settings." .. key .. ".label",
@@ -2576,13 +2591,6 @@ local function BuildSettingsTab(_parent, helpers)
         end,
     })
     helpers.Button({
-        key = "settings.openLog.label",
-        buttonKey = "settings.openLog.button",
-        tooltipKey = "settings.openLog.tooltip",
-        primary = true,
-        onClick = function() OpenLogWindow() end,
-    })
-    helpers.Button({
         key = "settings.clearData.label",
         tooltipKey = "settings.clearData.tooltip",
         buttonTextFn = function()
@@ -2598,13 +2606,14 @@ local function BuildSettingsTab(_parent, helpers)
                 return
             end
             clearArmed = false
-            db.pvp, db.battlegrounds, db.runs, db.marks = {}, {}, {}, {}
+            charDb.pvp, charDb.battlegrounds, charDb.runs, charDb.marks = {}, {}, {}, {}
             currentRun = nil
             warnedHealers = {}
             Print(T("messages.cleared"))
             RefreshLogWindow()
         end,
     })
+    helpers.Note({ key = "settings.perCharacterNote" })
     helpers.Note({ key = "settings.note" })
 end
 
@@ -2616,7 +2625,7 @@ local function StatusText()
             .. " " .. string.format(T("ui.deaths"),
                 #currentRun.deaths)
     end
-    local last = db and db.pvp[#db.pvp]
+    local last = db and charDb.pvp[#charDb.pvp]
     if last and last.killer and last.killer.name then
         return base .. " | " .. last.killer.name
     end
@@ -2718,11 +2727,13 @@ local function PrintDebug()
                 .. " race=" .. Describe(info and info.race))
         end
     end
-    Print("records: pvp=" .. #db.pvp .. " bg=" .. #db.battlegrounds
-        .. " runs=" .. #db.runs
+    Print("character: " .. Describe(Safe(UnitName, "player"))
+        .. " (records are per character)")
+    Print("records: pvp=" .. #charDb.pvp .. " bg=" .. #charDb.battlegrounds
+        .. " runs=" .. #charDb.runs
         .. " marks=" .. (function()
             local n = 0
-            for _ in pairs(db.marks) do n = n + 1 end
+            for _ in pairs(charDb.marks) do n = n + 1 end
             return n
         end)() .. " hostileCache=" .. cacheCount)
     if UnitExists and SafeBool(Safe(UnitExists, "target")) then
@@ -2868,21 +2879,13 @@ driver:SetScript("OnEvent", function(_, event, ...)
         for k, v in pairs(defaults) do
             if db[k] == nil then db[k] = v end
         end
-        db.pvp = db.pvp or {}
-        db.battlegrounds = db.battlegrounds or {}
-        db.runs = db.runs or {}
-        db.marks = db.marks or {}
-        db.nextId = db.nextId or 1
-        -- Migrate pre-split BG/arena records out of the field
-        -- ledger (idempotent: none remain after the first load).
-        for i = #db.pvp, 1, -1 do
-            local r = db.pvp[i]
-            if r.context == "battleground"
-                or r.context == "arena" then
-                table.remove(db.pvp, i)
-                table.insert(db.battlegrounds, 1, r)
-            end
-        end
+        DeathLogCharDB = DeathLogCharDB or {}
+        charDb = DeathLogCharDB
+        charDb.pvp = charDb.pvp or {}
+        charDb.battlegrounds = charDb.battlegrounds or {}
+        charDb.runs = charDb.runs or {}
+        charDb.marks = charDb.marks or {}
+        charDb.nextId = charDb.nextId or 1
         db.maxRecords = math.max(50, math.min(
             db.maxRecords or defaults.maxRecords, MAX_RECORDS_CAP))
         PruneAll()

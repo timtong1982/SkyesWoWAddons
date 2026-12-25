@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-12-25
+
+- **Per-character records:** PvP deaths, BG/Arena deaths, group
+  runs and healer marks live in `DeathLogCharDB`
+  (SavedVariablesPerCharacter) — each character has its own log
+  and starts empty. Settings stay account-wide in `DeathLogDB`.
+  Clear data clears only the current character.
+- Healer stat bar labels clarified: Runs / Deaths per run /
+  Countable deaths / Clean runs.
+- Settings tab opens with a brief plain-language intro: what
+  Death Log records, what each tab shows, and what countable /
+  excused / deaths-per-run mean.
+- "Open Death Log" gold button moved to the very top of the
+  settings tab for immediate access.
+
 ## 0.2.0 — 2026-12-24
 
 - **Party death snapshots:** when anyone dies in a dungeon/raid
@@ -26,9 +41,8 @@
   reload is explicit.
 - `/deathlog debug` now probes party health/mana readability.
 - **BG/Arena tab:** battleground/arena deaths (still off by
-  default) now have their own tab and ledger, separate from field
-  PvP; existing BG/arena records migrate out of the field ledger
-  on first load. `/deathlog bg` (or `arena`) opens the tab.
+  default) have their own tab and ledger, separate from field
+  PvP. `/deathlog bg` (or `arena`) opens the tab.
 - **Per-tab retention:** each tab keeps only its most recent
   records (default 150, maximum 500, oldest removed first);
   existing settings above 500 are clamped.

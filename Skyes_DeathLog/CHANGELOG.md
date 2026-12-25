@@ -12,6 +12,8 @@
 - Settings tab opens with a brief plain-language intro: what
   Death Log records, what each tab shows, and what countable /
   excused / deaths-per-run mean.
+- "Open Death Log" gold button moved to the very top of the
+  settings tab for immediate access.
 
 ## 0.2.0 — 2026-12-24
 

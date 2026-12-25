@@ -2538,6 +2538,15 @@ end
 local clearArmed = false
 
 local function BuildSettingsTab(_parent, helpers)
+    -- Primary action first: immediately accessible at the top
+    -- of the panel without scrolling past intro/toggles.
+    helpers.Button({
+        key = "settings.openLog.label",
+        buttonKey = "settings.openLog.button",
+        tooltipKey = "settings.openLog.tooltip",
+        primary = true,
+        onClick = function() OpenLogWindow() end,
+    })
     helpers.Header({ key = "settings.introTitle" })
     helpers.Note({ key = "settings.introWhat" })
     helpers.Note({ key = "settings.introRuns" })
@@ -2580,13 +2589,6 @@ local function BuildSettingsTab(_parent, helpers)
                 MAX_RECORDS_CAP)
             PruneAll()
         end,
-    })
-    helpers.Button({
-        key = "settings.openLog.label",
-        buttonKey = "settings.openLog.button",
-        tooltipKey = "settings.openLog.tooltip",
-        primary = true,
-        onClick = function() OpenLogWindow() end,
     })
     helpers.Button({
         key = "settings.clearData.label",

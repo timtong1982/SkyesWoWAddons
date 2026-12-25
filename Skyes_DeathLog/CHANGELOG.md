@@ -7,6 +7,8 @@
   (SavedVariablesPerCharacter) — each character has its own log
   and starts empty. Settings stay account-wide in `DeathLogDB`.
   Clear data clears only the current character.
+- Healer stat bar labels clarified: Runs / Deaths per run /
+  Countable deaths / Clean runs.
 
 ## 0.2.0 — 2026-12-24
 

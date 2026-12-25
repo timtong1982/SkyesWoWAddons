@@ -1817,11 +1817,11 @@ local function HealerRows()
                             or T("ui.sourceStats")),
                 },
                 bars = {
-                    { label = T("ui.tabRuns"),
+                    { label = T("ui.runs"),
                         pct = math.min(100, s.runs * 10),
                         value = tostring(s.runs),
                         color = { 0.35, 0.45, 0.7 } },
-                    { label = string.format(T("ui.perRun"), ""),
+                    { label = T("ui.deathsPerRun"),
                         pct = math.min(100,
                             math.floor(perRunNum / 3 * 100)),
                         value = perRun,
@@ -1830,7 +1830,7 @@ local function HealerRows()
                             or perRunNum >= 1
                             and { 0.85, 0.6, 0.15 }
                             or { 0.25, 0.65, 0.35 } },
-                    { label = T("ui.countable"),
+                    { label = T("ui.countableDeaths"),
                         pct = s.deaths > 0 and math.floor(
                             s.countable / s.deaths * 100) or 0,
                         value = s.countable .. "/" .. s.deaths,

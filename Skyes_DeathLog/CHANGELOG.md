@@ -3,12 +3,10 @@
 ## 0.3.0 — 2026-12-25
 
 - **Per-character records:** PvP deaths, BG/Arena deaths, group
-  runs and healer marks now live in `DeathLogCharDB`
-  (SavedVariablesPerCharacter) — each character has its own log.
-  Settings stay account-wide in `DeathLogDB`. Existing
-  account-wide records migrate once to the first character that
-  logs in after updating; other characters start empty. Clear
-  data now clears only the current character.
+  runs and healer marks live in `DeathLogCharDB`
+  (SavedVariablesPerCharacter) — each character has its own log
+  and starts empty. Settings stay account-wide in `DeathLogDB`.
+  Clear data clears only the current character.
 
 ## 0.2.0 — 2026-12-24
 
@@ -36,9 +34,8 @@
   reload is explicit.
 - `/deathlog debug` now probes party health/mana readability.
 - **BG/Arena tab:** battleground/arena deaths (still off by
-  default) now have their own tab and ledger, separate from field
-  PvP; existing BG/arena records migrate out of the field ledger
-  on first load. `/deathlog bg` (or `arena`) opens the tab.
+  default) have their own tab and ledger, separate from field
+  PvP. `/deathlog bg` (or `arena`) opens the tab.
 - **Per-tab retention:** each tab keeps only its most recent
   records (default 150, maximum 500, oldest removed first);
   existing settings above 500 are clamped.

@@ -46,7 +46,6 @@ local defaults = {
     ratingPrompt = true,        -- rate-the-healer prompt after a run
     maxRecords = 150,           -- per tab, recent only (max 500)
     lastTab = "healers",
-    charMigrated = false,       -- legacy account records moved
 }
 
 local db      -- account-wide settings (DeathLogDB)
@@ -2881,41 +2880,6 @@ driver:SetScript("OnEvent", function(_, event, ...)
         charDb.runs = charDb.runs or {}
         charDb.marks = charDb.marks or {}
         charDb.nextId = charDb.nextId or 1
-        -- One-time migration: records used to live account-wide
-        -- in DeathLogDB. Move them to the first character that
-        -- logs in after the update; other characters start
-        -- empty. Never overwrite existing per-character data.
-        if not db.charMigrated then
-            local legacy = db.pvp or db.battlegrounds or db.runs
-                or db.marks
-            local charEmpty = #charDb.pvp == 0
-                and #charDb.battlegrounds == 0
-                and #charDb.runs == 0
-                and next(charDb.marks) == nil
-            if legacy and charEmpty then
-                charDb.pvp = db.pvp or charDb.pvp
-                charDb.battlegrounds = db.battlegrounds
-                    or charDb.battlegrounds
-                charDb.runs = db.runs or charDb.runs
-                charDb.marks = db.marks or charDb.marks
-                charDb.nextId = math.max(charDb.nextId,
-                    db.nextId or 1)
-            end
-            db.pvp, db.battlegrounds, db.runs, db.marks =
-                nil, nil, nil, nil
-            db.nextId = nil
-            db.charMigrated = true
-        end
-        -- Migrate pre-split BG/arena records out of the field
-        -- ledger (idempotent: none remain after the first load).
-        for i = #charDb.pvp, 1, -1 do
-            local r = charDb.pvp[i]
-            if r.context == "battleground"
-                or r.context == "arena" then
-                table.remove(charDb.pvp, i)
-                table.insert(charDb.battlegrounds, 1, r)
-            end
-        end
         db.maxRecords = math.max(50, math.min(
             db.maxRecords or defaults.maxRecords, MAX_RECORDS_CAP))
         PruneAll()

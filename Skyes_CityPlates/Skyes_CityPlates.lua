@@ -2,16 +2,16 @@
 -- Settings tab, minimap button and language live in the core;
 -- this module keeps its SavedVariables, /cityplates and logic.
 --
--- Why: in a major city, especially near the auction house,
+-- Why: in a capital city, especially near the auction house,
 -- hundreds of nameplates (players, pets, minions, NPCs) can make
--- the game very laggy. Entering a major city turns nameplates
+-- the game very laggy. Entering a capital city turns nameplates
 -- off; leaving restores exactly what you had before.
 --
 -- How: event-driven only (zone-change events, no polling, no
 -- OnUpdate). A single Reconcile() runs on every transport-ish
 -- event (zone change, entering world after a loading screen,
 -- login, regaining control after a taxi) and compares the
--- desired state -- enabled AND in a major city AND not on a
+-- desired state -- enabled AND in a capital city AND not on a
 -- taxi -- with the active flag, applying/restoring only on a
 -- mismatch. That covers walking, portals, hearthstone, mage
 -- portals, warlock/meeting-stone summons, boats/zeppelins,
@@ -323,7 +323,7 @@ end
 -- flight paths, portals, hearthstone, summons by other players
 -- (warlock/mage/meeting stone), boats, instance entry/exit,
 -- death release, login/reload. Desired state = enabled AND in
--- a major city AND not paused; apply/restore only on mismatch
+-- a capital city AND not paused; apply/restore only on mismatch
 -- with the active flag, so border flapping is idempotent and
 -- chat prints only on an actual state change. While on a taxi
 -- the decision defers entirely: flying through/over a city

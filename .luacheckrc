@@ -93,6 +93,7 @@ globals = {
     RangeFacingAlertDB = { read_only = false },
     TankAggroDisplayDB = { read_only = false },
     DeathLogDB = { read_only = false },
+    DeathLogCharDB = { read_only = false },
     CityPlatesDB = { read_only = false },
     "SLASH_CITYPLATES1",
     "SLASH_DEATHLOG1",

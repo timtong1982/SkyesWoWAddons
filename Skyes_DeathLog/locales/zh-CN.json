@@ -42,13 +42,14 @@
       "openLog.label": "死亡记录窗口",
       "openLog.button": "打开死亡记录 >>",
       "openLog.tooltip": "打开 PvP / 组队副本 / 治疗窗口（同 /deathlog）。",
-      "clearData.label": "清除全部死亡记录数据",
+      "clearData.label": "清除当前角色的死亡记录数据",
       "clearData.button": "清除数据",
       "clearData.confirm": "再点一次确认",
-      "clearData.tooltip": "删除 PvP 死亡、组队记录和治疗标记。设置保留。",
+      "clearData.tooltip": "删除当前角色的 PvP 死亡、组队记录和治疗标记。其他角色和设置保留。",
       "note": "私人且本地：记录只存在你的 SavedVariables 里。不会向其他玩家宣布，也不会上传。避开永远只能由你手动标记。",
       "partySnapshots.label": "队伍死亡快照",
-      "partySnapshots.tooltip": "副本/团队中任何人死亡时，记录全队职业/种族/等级/职责/血量/蓝量，并给出治疗/坦克/DPS 分析提示。事件驱动，无轮询。"
+      "partySnapshots.tooltip": "副本/团队中任何人死亡时，记录全队职业/种族/等级/职责/血量/蓝量，并给出治疗/坦克/DPS 分析提示。事件驱动，无轮询。",
+      "perCharacterNote": "记录按角色独立保存：每个角色有自己的 PvP 死亡、副本记录和治疗标记。设置在账号内共享。"
     },
     "ui": {
       "windowTitle": "Skye 的死亡记录",

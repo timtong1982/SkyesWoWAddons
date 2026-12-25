@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-25
+
+- **Per-character records:** PvP deaths, BG/Arena deaths, group
+  runs and healer marks now live in `DeathLogCharDB`
+  (SavedVariablesPerCharacter) — each character has its own log.
+  Settings stay account-wide in `DeathLogDB`. Existing
+  account-wide records migrate once to the first character that
+  logs in after updating; other characters start empty. Clear
+  data now clears only the current character.
+
 ## 0.2.0 — 2026-12-24
 
 - **Party death snapshots:** when anyone dies in a dungeon/raid

@@ -43,9 +43,11 @@ your group or you enter an instance with them, you get a private
 heads-up toast before the first pull, while you can still leave.
 
 Everything is private and local: no announcements to other players,
-no guild sync, no uploads. Records live in your SavedVariables
-(`DeathLogDB`) and are written to disk on `/reload`, logout or exit —
-the Sync button reloads the UI out of combat to flush them.
+no guild sync, no uploads. **Records are per character**
+(`DeathLogCharDB`): each character has its own PvP deaths, runs and
+healer marks, while settings are shared account-wide (`DeathLogDB`).
+Records are written to disk on `/reload`, logout or exit — the Sync
+button reloads the UI out of combat to flush them.
 
 ## Install
 

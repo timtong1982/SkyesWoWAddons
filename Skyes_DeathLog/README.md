@@ -64,8 +64,10 @@ the Sync button reloads the UI out of combat to flush them.
 `/deathlog` (or `/dl`) opens the log window: **PvP Deaths**,
 **Group Runs** and **Healers** tabs, dense rows, click a row to
 expand details. In the Healers tab you can Mark Avoid / Caution /
-Good / Clear. Footer: **Export** (copyable text), **Sync** (flush
-SavedVariables via `/reload`), **Settings** (core tab).
+Good / Clear. Footer: **Sync + Reload UI (save)** (flush
+SavedVariables via `/reload`) and **Back** (core settings tab).
+Records are private and local only — there is no export or sharing
+of other players' data.
 
 After a run with deaths you may get a quiet rating prompt
 (Avoid / Caution / OK / Good / Skip) — your mark always overrides
@@ -97,7 +99,6 @@ deathlog`). Enable/disable the whole module on the core's General tab.
 | `/deathlog mark avoid\|caution\|good\|clear [name]` | Mark target (or named player) |
 | `/deathlog healer` | Mark target as this group's healer (no-role groups) |
 | `/deathlog sync` | Flush SavedVariables (`/reload`, out of combat) |
-| `/deathlog export` | Copyable text export |
 | `/deathlog debug` | Diagnostics: gates, recap/role readability |
 | `/deathlog on` / `off` | Enable / disable |
 | `/deathlog lang auto\|en\|zhCN\|zhTW` | UI language (shared core setting) |

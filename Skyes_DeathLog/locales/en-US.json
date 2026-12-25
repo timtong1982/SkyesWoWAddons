@@ -62,15 +62,12 @@
       "emptyPvp": "No field PvP deaths recorded yet. Go get ganked (or don't).",
       "emptyRuns": "No group runs recorded yet. Enter a 5-man or raid instance.",
       "emptyHealers": "No healers known yet. Run a dungeon first.",
-      "export": "Export (copy)",
       "sync": "Sync + Reload UI (save)",
       "back": "← Back",
-      "close": "Close",
       "markAvoid": "Mark Avoid",
       "markCaution": "Mark Caution",
       "markGood": "Mark Good",
       "markClear": "Clear mark",
-      "exportTitle": "Death Log export - Ctrl+C to copy",
       "ratingTitle": "Rate your healer",
       "ratingBody": "%s healed %s. You died %d times (%d countable).",
       "ratingOk": "OK",
@@ -131,7 +128,7 @@
       "dpsOk": "DPS looks OK",
       "analysisUnknown": "unknown",
       "yourDeaths": "Your deaths",
-      "moreEvents": "+ %d more deaths (see export)",
+      "moreEvents": "+ %d more deaths",
       "hp": "HP",
       "mana": "Mana",
       "sameGuild": "Same guild"
@@ -162,7 +159,6 @@
       "mark": "mark target or named player avoid/caution/good/clear",
       "healer": "mark target as this group's healer (no-role groups)",
       "sync": "flush SavedVariables via /reload (out of combat)",
-      "export": "copyable text export",
       "debug": "print diagnostics (gates, recap/role readability)",
       "onOff": "enable/disable"
     }

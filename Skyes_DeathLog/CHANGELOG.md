@@ -13,20 +13,22 @@
   possible low DPS on long fights). Hints with reasons, never
   certain blame; unknown fields stay unknown.
 - Group Runs detail shows the death timeline with party snapshot
-  lines; export includes snapshots and analysis; your own death
-  chat line carries the short analysis hint.
+  lines; your own death chat line carries the short analysis hint.
 - **Visual log detail:** death timeline cards with analysis chips
   (green/yellow/red), party rows with HP/mana bars and role badges,
   countable/excused chips, healer stat bars, PvP helper damage
   bars — readable at a glance instead of text walls.
 - **Guild + same-guild mark:** snapshots/roster/healer records
   store each member's guild and whether they were in your guild
-  at that moment; same-guild members get a gold mark in the UI
-  and export.
+  at that moment; same-guild members get a gold mark in the UI.
 - Settings "Open Death Log" is a prominent gold button; the log
   footer sync button now reads "Sync + Reload UI (save)" so the
   reload is explicit.
 - `/deathlog debug` now probes party health/mana readability.
+- **Export removed for privacy:** the copyable text export (footer
+  button and `/deathlog export`) is gone. Records of other
+  players stay local in SavedVariables only — no export, no
+  sharing.
 
 ## 0.1.0 — 2026-12-24
 
@@ -53,8 +55,8 @@
   instance entry. Nothing is announced to other players, nothing is
   shared or uploaded; records stay in your SavedVariables.
 - Log window with PvP Deaths / Group Runs / Healers tabs, expandable
-  rows, Mark Avoid/Caution/Good buttons, copyable export, and a
-  Sync button (out-of-combat `/reload` to flush SavedVariables).
+  rows, Mark Avoid/Caution/Good buttons, and a Sync button
+  (out-of-combat `/reload` to flush SavedVariables).
 - English, Simplified Chinese (zhCN) and Traditional Chinese
   (zhTW, Taiwan) bundled; UI follows the shared core language.
 - `/deathlog debug` prints the capture gates and whether Death

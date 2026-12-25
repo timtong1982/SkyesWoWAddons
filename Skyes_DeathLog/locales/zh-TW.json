@@ -61,15 +61,12 @@
       "emptyPvp": "還沒有野外 PvP 死亡記錄。去被偷襲一次吧（或者別去）。",
       "emptyRuns": "還沒有組隊記錄。進一個五人或團隊副本吧。",
       "emptyHealers": "還不認識任何治療。先打一次副本。",
-      "export": "匯出（複製）",
       "sync": "同步並重載介面（保存）",
       "back": "← 返回",
-      "close": "關閉",
       "markAvoid": "標記避開",
       "markCaution": "標記謹慎",
       "markGood": "標記好評",
       "markClear": "清除標記",
-      "exportTitle": "死亡記錄匯出 - Ctrl+C 複製",
       "ratingTitle": "給你的治療評分",
       "ratingBody": "%s 在 %s 擔任治療。你死了 %d 次（%d 次可計）。",
       "ratingOk": "還行",
@@ -130,7 +127,7 @@
       "dpsOk": "DPS 看起來正常",
       "analysisUnknown": "未知",
       "yourDeaths": "你的死亡",
-      "moreEvents": "+ 還有 %d 次死亡（見匯出）",
+      "moreEvents": "+ 還有 %d 次死亡",
       "hp": "血量",
       "mana": "法力",
       "sameGuild": "同公會"
@@ -161,7 +158,6 @@
       "mark": "把目標或指定玩家標記為 avoid/caution/good/clear",
       "healer": "把目標標記為本隊治療（無職責分配的隊伍）",
       "sync": "透過 /reload 把 SavedVariables 保存（非戰鬥）",
-      "export": "可複製的文字匯出",
       "debug": "列印除錯資訊（開關、死亡回顧/職責可讀性）",
       "onOff": "啟用/停用"
     }

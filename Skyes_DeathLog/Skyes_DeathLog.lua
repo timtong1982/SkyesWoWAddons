@@ -1578,7 +1578,7 @@ local function PctText(pct)
     return T("common.unknown")
 end
 
--- " <Guild>" plus same-guild marker, for detail/export text.
+-- " <Guild>" plus same-guild marker, for detail text.
 local function GuildText(member)
     if not member or not member.guild then return "" end
     local text = " <" .. member.guild .. ">"
@@ -1832,7 +1832,7 @@ end
 
 -- Visual detail rendering -----------------------------------------------------
 -- Expanded rows render cards/chips/bars from data.visual instead of
--- the text detail (which stays for export). Pooled textures/labels
+-- the text detail fallback. Pooled textures/labels
 -- per row, positioned from the detail top; returns height consumed.
 -- No OnUpdate, no polling: layout happens in RefreshLogWindow.
 
@@ -2275,96 +2275,6 @@ RefreshLogWindow = function()
     logScrollChild:SetHeight(math.max(360, -y + 8))
 end
 
-local function BuildExportText()
-    local lines = { "Skyes_DeathLog export " .. FormatDate(NowEpoch()) }
-    local pvpRows = PvpRows()
-    lines[#lines + 1] = "== PvP deaths =="
-    for _, r in ipairs(pvpRows) do
-        lines[#lines + 1] = r.right .. " " .. r.name .. " | "
-            .. r.meta .. " | " .. r.detail:gsub("\n", " | ")
-    end
-    local runRows = RunRows()
-    lines[#lines + 1] = "== Group runs =="
-    for _, r in ipairs(runRows) do
-        lines[#lines + 1] = r.right .. " " .. r.name .. " | "
-            .. r.meta .. " | " .. r.detail:gsub("\n", " | ")
-    end
-    local healerRows = HealerRows()
-    lines[#lines + 1] = "== Healers =="
-    for _, r in ipairs(healerRows) do
-        lines[#lines + 1] = "[" .. r.badge .. "] " .. r.name .. " | "
-            .. r.meta .. " | " .. r.right .. " | "
-            .. r.detail:gsub("\n", " | ")
-    end
-    return table.concat(lines, "\n")
-end
-
-local exportFrame
-local function ShowExport()
-    if not exportFrame then
-        exportFrame = CreateFrame("Frame", "Skyes_DeathLogExportFrame",
-            UIParent)
-        exportFrame:SetSize(620, 440)
-        exportFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-        exportFrame:SetFrameStrata("DIALOG")
-        exportFrame:SetClampedToScreen(true)
-        exportFrame:SetMovable(true)
-        exportFrame:EnableMouse(true)
-        exportFrame:RegisterForDrag("LeftButton")
-        exportFrame:SetScript("OnDragStart", function(self)
-            self:StartMoving()
-        end)
-        exportFrame:SetScript("OnDragStop", function(self)
-            self:StopMovingOrSizing()
-        end)
-        if UISpecialFrames then
-            UISpecialFrames[#UISpecialFrames + 1] = exportFrame:GetName()
-        end
-        local bg = exportFrame:CreateTexture(nil, "BACKGROUND")
-        bg:SetAllPoints(exportFrame)
-        bg:SetColorTexture(0.05, 0.045, 0.04, 0.97)
-        exportFrame.title = MakeLabel(exportFrame, 15, 1, 0.82, 0.35)
-        exportFrame.title:SetPoint("TOPLEFT", exportFrame, "TOPLEFT",
-            14, -12)
-        local close = MakeButton(exportFrame, 80, 24, function()
-            exportFrame:Hide()
-        end)
-        close:SetPoint("BOTTOMRIGHT", exportFrame, "BOTTOMRIGHT",
-            -14, 12)
-        exportFrame.closeButton = close
-        local scroll = CreateFrame("ScrollFrame", nil, exportFrame)
-        scroll:SetPoint("TOPLEFT", exportFrame, "TOPLEFT", 14, -44)
-        scroll:SetPoint("BOTTOMRIGHT", exportFrame, "BOTTOMRIGHT",
-            -14, 48)
-        scroll:EnableMouseWheel(true)
-        scroll:SetScript("OnMouseWheel", function(self, delta)
-            local maxScroll = self:GetVerticalScrollRange() or 0
-            local value = (self:GetVerticalScroll() or 0) - delta * 36
-            if value < 0 then value = 0 end
-            if value > maxScroll then value = maxScroll end
-            self:SetVerticalScroll(value)
-        end)
-        local edit = CreateFrame("EditBox", nil, scroll)
-        edit:SetSize(580, 1200)
-        edit:SetMultiLine(true)
-        edit:SetAutoFocus(false)
-        SetFont(edit, 12)
-        edit:SetTextColor(0.92, 0.9, 0.86)
-        scroll:SetScrollChild(edit)
-        exportFrame.edit = edit
-    end
-    exportFrame.title:SetText(T("ui.exportTitle"))
-    exportFrame.closeButton.text:SetText(T("ui.close"))
-    local exportText = BuildExportText()
-    local lineCount = 1
-    for _ in exportText:gmatch("\n") do lineCount = lineCount + 1 end
-    exportFrame.edit:SetHeight(math.max(360, lineCount * 15 + 40))
-    exportFrame.edit:SetText(exportText)
-    exportFrame:Show()
-    exportFrame.edit:SetFocus()
-    exportFrame.edit:HighlightText()
-end
-
 local function SyncNow()
     if SafeBool(Safe(InCombatLockdown)) == true then
         Print(T("messages.syncCombat"))
@@ -2456,15 +2366,14 @@ local function OpenLogWindow(tab)
         logScrollChild:SetSize(620, 380)
         scroll:SetScrollChild(logScrollChild)
         local footer = {
-            { key = "ui.export", fn = ShowExport },
             { key = "ui.sync", fn = SyncNow, accent = true },
             { key = "ui.back", fn = BackToPanel },
         }
         logFrame.footerButtons = {}
         for i, item in ipairs(footer) do
-            local button = MakeButton(logFrame, 206, 28, item.fn)
+            local button = MakeButton(logFrame, 313, 28, item.fn)
             button:SetPoint("BOTTOMLEFT", logFrame, "BOTTOMLEFT",
-                14 + (i - 1) * 212, 12)
+                14 + (i - 1) * 319, 12)
             button.localeKey = item.key
             if item.accent then
                 button.bgTex:SetColorTexture(0.45, 0.30, 0.08, 1)
@@ -2807,7 +2716,6 @@ local function PrintHelp()
     print("                            - " .. T("commands.mark"))
     print("  /deathlog healer          - " .. T("commands.healer"))
     print("  /deathlog sync            - " .. T("commands.sync"))
-    print("  /deathlog export          - " .. T("commands.export"))
     print("  /deathlog debug           - " .. T("commands.debug"))
     print("  /deathlog on|off          - " .. T("commands.onOff"))
     print("  /deathlog lang auto|en|zhCN|zhTW")
@@ -2876,8 +2784,6 @@ SlashCmdList["DEATHLOG"] = function(msg)
         end
     elseif cmd == "sync" then
         SyncNow()
-    elseif cmd == "export" then
-        ShowExport()
     elseif cmd == "debug" then
         PrintDebug()
     elseif cmd == "lang" then

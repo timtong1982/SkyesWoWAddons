@@ -61,15 +61,12 @@
       "emptyPvp": "还没有野外 PvP 死亡记录。去被偷袭一次吧（或者别去）。",
       "emptyRuns": "还没有组队记录。进一个五人或团队副本吧。",
       "emptyHealers": "还不认识任何治疗。先打一次副本。",
-      "export": "导出（复制）",
       "sync": "同步并重载界面（保存）",
       "back": "← 返回",
-      "close": "关闭",
       "markAvoid": "标记避开",
       "markCaution": "标记谨慎",
       "markGood": "标记好评",
       "markClear": "清除标记",
-      "exportTitle": "死亡记录导出 - Ctrl+C 复制",
       "ratingTitle": "给你的治疗评分",
       "ratingBody": "%s 在 %s 担任治疗。你死了 %d 次（%d 次可计）。",
       "ratingOk": "还行",
@@ -130,7 +127,7 @@
       "dpsOk": "DPS 看起来正常",
       "analysisUnknown": "未知",
       "yourDeaths": "你的死亡",
-      "moreEvents": "+ 还有 %d 次死亡（见导出）",
+      "moreEvents": "+ 还有 %d 次死亡",
       "hp": "血量",
       "mana": "蓝量",
       "sameGuild": "同公会"
@@ -161,7 +158,6 @@
       "mark": "把目标或指定玩家标记为 avoid/caution/good/clear",
       "healer": "把目标标记为本队治疗（无职责分配的队伍）",
       "sync": "通过 /reload 把 SavedVariables 保存（非战斗）",
-      "export": "可复制的文本导出",
       "debug": "打印诊断信息（开关、死亡回顾/职责可读性）",
       "onOff": "启用/禁用"
     }

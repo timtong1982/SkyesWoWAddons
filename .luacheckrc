@@ -60,6 +60,7 @@ read_globals = {
     "UnitGUID",
     "UnitGroupRolesAssigned",
     "UnitHealth",
+    "UnitHealthMax",
     "UnitInRange",
     "UnitIsDead",
     "UnitIsDeadOrGhost",

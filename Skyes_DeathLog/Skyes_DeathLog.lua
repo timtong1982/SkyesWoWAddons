@@ -7,7 +7,10 @@
 --   2. Group runs (5-man/raid): every run is recorded, even clean
 --      ones. When you are not the healer and die, the death is
 --      logged with the healer on duty and tagged countable/excused
---      as healer evidence. Per-healer stats suggest Caution; Avoid
+--      as healer evidence. Any party member's death snapshots the
+--      whole team (class/race/level/role/hp/mana, event-driven, no
+--      polling) with healer/tank/DPS analysis hints. Per-healer
+--      stats suggest Caution; Avoid
 --      is only ever the player's manual mark. A private heads-up
 --      toast warns when a flagged healer joins the group.
 --
@@ -34,6 +37,7 @@ local defaults = {
     enabled = true,
     pvpEnabled = true,          -- log field PvP deaths
     groupEnabled = true,        -- log 5-man/raid runs + deaths
+    partySnapshots = true,      -- snapshot team on any party death
     chatLine = true,            -- private chat line on death/warning
     toast = true,               -- heads-up toast for flagged healers
     recordBattlegrounds = false, -- BG/arena PvP deaths (off = field)
@@ -54,6 +58,8 @@ local currentRun = nil   -- run record table inside db.runs
 local currentBoss = nil  -- encounter name while a boss fight runs
 local manualHealer = nil -- { guid, name } for role-NONE groups
 local deadState = {}     -- party/raid token -> was dead (transitions)
+local vitalsCache = {}   -- token -> last readable { hpPct, manaPct }
+local encounterStartedEpoch = nil
 local warnedHealers = {} -- healer key -> tier warned this session
 local lastRecapSignature = nil
 local deathSeq = 0
@@ -290,6 +296,7 @@ local function RosterSnapshot()
                 guid = info.guid,
                 class = info.class,
                 classFile = info.classFile,
+                race = info.race,
                 level = info.level,
                 role = info.role or "NONE",
             }
@@ -628,6 +635,7 @@ local function NewRun(ctx, healer)
             classFile = healer.classFile, level = healer.level,
         } or nil,
         deaths = {},
+        deathEvents = {},
         partyDeaths = 0,
         healerDeaths = 0,
         bossKills = 0,
@@ -646,6 +654,7 @@ local function FinalizeRun(run, promptRating)
         run.endedEpoch - (run.startedEpoch or run.endedEpoch))
     if currentRun == run then currentRun = nil end
     deadState = {}
+    vitalsCache = {}
     if RefreshLogWindow then RefreshLogWindow() end
     if promptRating and db.ratingPrompt and not run.rated
         and #(run.deaths or {}) >= 1 then
@@ -727,23 +736,256 @@ local function CheckInstanceContext()
     end
 end
 
+-- Party death snapshots + role analysis -------------------------------------
+-- Event-driven ONLY (owner rule: no active polling, no OnUpdate, no
+-- repeating timers). UNIT_HEALTH / UNIT_POWER_UPDATE for group
+-- tokens refresh a last-readable vitals cache; a dead transition on
+-- UNIT_HEALTH snapshots the whole team and stores simple analysis
+-- hint codes. Hints are evidence, never certain blame: hp/mana may
+-- be secret in instances, and unknown stays unknown.
+
+local HEALER_OOM_PCT = 10       -- below this the healer is OOM
+local HEALER_LOW_MANA_PCT = 30  -- below this mana is "low"
+local HEALER_MISS_MANA_PCT = 30 -- at/above this a miss is possible
+local PARTY_HEALTHY_PCT = 70    -- avg alive hp = party mostly fine
+local TANK_LOW_HP_PCT = 30
+local DPS_HEALTHY_PCT = 70
+local LONG_FIGHT_SEC = 120      -- shorter fights excuse low DPS
+local MAX_DEATH_EVENTS_PER_RUN = 200
+
+local function PctOf(current, maximum)
+    if current and maximum and maximum > 0 then
+        return math.floor(current / maximum * 100 + 0.5)
+    end
+    return nil
+end
+
+local function ReadVitals(token)
+    local hpPct = PctOf(SafeNumber(Safe(UnitHealth, token)),
+        SafeNumber(Safe(UnitHealthMax, token)))
+    local manaPct = PctOf(SafeNumber(Safe(UnitPower, token, 0)),
+        SafeNumber(Safe(UnitPowerMax, token, 0)))
+    return hpPct, manaPct
+end
+
+-- Cache last readable vitals. hp 0 is not cached, so the value
+-- from just before death survives the death event itself.
+local function UpdateVitalsCache(token)
+    if not currentRun or not db.partySnapshots then return end
+    local hpPct, manaPct = ReadVitals(token)
+    if hpPct == nil and manaPct == nil then return end
+    local cache = vitalsCache[token] or {}
+    if hpPct and hpPct > 0 then cache.hpPct = hpPct end
+    if manaPct then cache.manaPct = manaPct end
+    vitalsCache[token] = cache
+end
+
+local function MemberSnapshot(token)
+    local info = UnitInfo(token)
+    if not info or not info.name then return nil end
+    local dead = SafeBool(Safe(UnitIsDeadOrGhost, token))
+    local hpPct, manaPct = ReadVitals(token)
+    local cache = vitalsCache[token] or {}
+    if dead == true or hpPct == nil or hpPct == 0 then
+        hpPct = cache.hpPct
+    end
+    if manaPct == nil then manaPct = cache.manaPct end
+    local inRange = nil
+    if token == "player" then
+        inRange = true
+    elseif type(UnitInRange) == "function" then
+        local ok, range, checked = pcall(UnitInRange, token)
+        if ok and SafeBool(checked) == true then
+            inRange = SafeBool(range)
+        end
+    end
+    return {
+        name = info.name, guid = info.guid, key = InfoKey(info),
+        class = info.class, classFile = info.classFile,
+        race = info.race, level = info.level,
+        role = info.role or "NONE", isSelf = IsSelfToken(token),
+        alive = dead ~= nil and (not dead) or nil,
+        hpPct = hpPct, manaPct = manaPct, inRange = inRange,
+    }
+end
+
+local function TeamSnapshot()
+    local team = {}
+    for _, token in ipairs(GroupTokens()) do
+        if token == "player" or not IsSelfToken(token) then
+            local member = MemberSnapshot(token)
+            if member then team[#team + 1] = member end
+        end
+    end
+    return team
+end
+
+local function FindByRole(team, role, run)
+    if role == "HEALER" and run and run.healer and run.healer.key then
+        for _, m in ipairs(team) do
+            if m.key == run.healer.key then return m end
+        end
+    end
+    for _, m in ipairs(team) do
+        if m.role == role then return m end
+    end
+    return nil
+end
+
+-- Simple hint rules; thresholds are the named constants above.
+local function AnalyzeDeath(dead, team, order, encounterSec, run)
+    local healer = FindByRole(team, "HEALER", run)
+    local tank = FindByRole(team, "TANK", run)
+    local dps = {}
+    for _, m in ipairs(team) do
+        if m.role == "DAMAGER"
+            or (m.role == "NONE" and m ~= healer and m ~= tank) then
+            dps[#dps + 1] = m
+        end
+    end
+    local analysis = {}
+
+    if not healer then
+        analysis.healer = "unknown"
+    elseif healer.alive == false then
+        analysis.healer = "dead"
+    elseif healer.manaPct and healer.manaPct < HEALER_OOM_PCT then
+        analysis.healer = "oom"
+    elseif healer.inRange == false and dead ~= healer then
+        analysis.healer = "outOfRange"
+    elseif healer.manaPct
+        and healer.manaPct < HEALER_LOW_MANA_PCT then
+        analysis.healer = "lowMana"
+    elseif healer.manaPct
+        and healer.manaPct >= HEALER_MISS_MANA_PCT
+        and healer.alive == true
+        and (dead == tank or dead.isSelf) then
+        analysis.healer = "possibleMiss"
+    elseif healer.manaPct then
+        analysis.healer = "ok"
+    else
+        analysis.healer = "unknown"
+    end
+
+    if not tank then
+        analysis.tank = "unknown"
+    elseif dead == tank then
+        if order == 1 then
+            analysis.tank = "diedFirst"
+        else
+            local sum, n = 0, 0
+            for _, m in ipairs(team) do
+                if m.alive == true and m.hpPct then
+                    sum, n = sum + m.hpPct, n + 1
+                end
+            end
+            if n > 0 and sum / n >= PARTY_HEALTHY_PCT then
+                analysis.tank = "spike"
+            else
+                analysis.tank = "died"
+            end
+        end
+    elseif tank.alive == true
+        and (dead.role == "DAMAGER" or dead.role == "NONE")
+        and dead ~= healer then
+        analysis.tank = "possibleAggroLoss"
+    elseif tank.hpPct and tank.hpPct < TANK_LOW_HP_PCT then
+        analysis.tank = "lowHp"
+    elseif tank.hpPct then
+        analysis.tank = "ok"
+    else
+        analysis.tank = "unknown"
+    end
+
+    if #dps == 0 then
+        analysis.dps = "unknown"
+    elseif order == 1 and (dead.role == "DAMAGER"
+        or (dead.role == "NONE" and dead ~= healer
+            and dead ~= tank)) then
+        analysis.dps = "diedFirst"
+    elseif dead == tank and analysis.healer == "oom"
+        and (not encounterSec or encounterSec >= LONG_FIGHT_SEC) then
+        local allHealthy = true
+        for _, m in ipairs(dps) do
+            if m.alive ~= true or not m.hpPct
+                or m.hpPct < DPS_HEALTHY_PCT then
+                allHealthy = false
+            end
+        end
+        analysis.dps = allHealthy and "possibleLow" or "ok"
+    else
+        analysis.dps = "ok"
+    end
+    return analysis
+end
+
+local function RecordPartyDeath(token)
+    if not currentRun or not db.partySnapshots then return nil end
+    currentRun.deathEvents = currentRun.deathEvents or {}
+    local isSelf = IsSelfToken(token)
+    if isSelf then
+        -- PLAYER_DEAD and UNIT_HEALTH can both fire for my death;
+        -- reuse a just-created self event instead of duplicating.
+        local last = currentRun.deathEvents[#currentRun.deathEvents]
+        if last and last.dead and last.dead.isSelf
+            and NowEpoch() - (last.epoch or 0) <= 3 then
+            return last
+        end
+    end
+    local team = TeamSnapshot()
+    local dead = nil
+    for _, m in ipairs(team) do
+        if (isSelf and m.isSelf)
+            or (not isSelf and m.key
+                and m.key == InfoKey(UnitInfo(token))) then
+            dead = m
+        end
+    end
+    if not dead then dead = MemberSnapshot(token) end
+    if not dead then return nil end
+    dead.alive = false
+    local allDead = #team > 1
+    for _, m in ipairs(team) do
+        if m.alive ~= false then allDead = false end
+    end
+    local order = #currentRun.deathEvents + 1
+    local encounterSec = encounterStartedEpoch
+        and math.max(0, NowEpoch() - encounterStartedEpoch) or nil
+    local event = {
+        epoch = NowEpoch(), order = order, boss = currentBoss,
+        encounterSec = encounterSec, wipe = allDead or nil,
+        dead = dead, team = team,
+        analysis = AnalyzeDeath(dead, team, order, encounterSec,
+            currentRun),
+    }
+    currentRun.deathEvents[#currentRun.deathEvents + 1] = event
+    while #currentRun.deathEvents > MAX_DEATH_EVENTS_PER_RUN do
+        table.remove(currentRun.deathEvents, 1)
+    end
+    return event
+end
+
 -- Party/healer death transitions via unit tokens. Health itself may
 -- be secret; UnitIsDeadOrGhost is guarded and unknown = no count.
 local function CheckPartyDeaths()
     if not currentRun then return end
     local healerKey = currentRun.healer and currentRun.healer.key
     for _, token in ipairs(GroupTokens()) do
-        if not IsSelfToken(token) then
+        if token == "player" or not IsSelfToken(token) then
             local dead = SafeBool(Safe(UnitIsDeadOrGhost, token))
             if dead ~= nil then
                 if dead and not deadState[token] then
-                    currentRun.partyDeaths =
-                        (currentRun.partyDeaths or 0) + 1
-                    local info = UnitInfo(token)
-                    if healerKey and InfoKey(info) == healerKey then
-                        currentRun.healerDeaths =
-                            (currentRun.healerDeaths or 0) + 1
+                    if token ~= "player" then
+                        currentRun.partyDeaths =
+                            (currentRun.partyDeaths or 0) + 1
+                        local info = UnitInfo(token)
+                        if healerKey
+                            and InfoKey(info) == healerKey then
+                            currentRun.healerDeaths =
+                                (currentRun.healerDeaths or 0) + 1
+                        end
                     end
+                    RecordPartyDeath(token)
                 end
                 deadState[token] = dead
             end
@@ -974,6 +1216,40 @@ local function TagDeath(snap, fatal)
     return true, nil
 end
 
+local ANALYSIS_KEYS = {
+    healer = {
+        dead = "ui.healerDead", oom = "ui.healerOom",
+        lowMana = "ui.healerLowMana",
+        outOfRange = "ui.healerOutOfRange",
+        possibleMiss = "ui.healerPossibleMiss", ok = "ui.healerOk",
+        unknown = "ui.analysisUnknown",
+    },
+    tank = {
+        diedFirst = "ui.tankDiedFirst", spike = "ui.tankSpike",
+        died = "ui.tankDied",
+        possibleAggroLoss = "ui.tankPossibleAggroLoss",
+        lowHp = "ui.tankLowHp", ok = "ui.tankOk",
+        unknown = "ui.analysisUnknown",
+    },
+    dps = {
+        diedFirst = "ui.dpsDiedFirst",
+        possibleLow = "ui.dpsPossibleLow", ok = "ui.dpsOk",
+        unknown = "ui.analysisUnknown",
+    },
+}
+
+local function AnalysisText(analysis)
+    if not analysis then return nil end
+    local function verdict(role)
+        local key = ANALYSIS_KEYS[role][analysis[role] or "unknown"]
+            or "ui.analysisUnknown"
+        return T(key)
+    end
+    return T("ui.analysisHealer") .. ": " .. verdict("healer")
+        .. " | " .. T("ui.analysisTank") .. ": " .. verdict("tank")
+        .. " | " .. T("ui.analysisDps") .. ": " .. verdict("dps")
+end
+
 local function RecordGroupDeath(snap, events)
     local run = snap.run or currentRun
     if not run then
@@ -998,12 +1274,20 @@ local function RecordGroupDeath(snap, events)
         secondsIntoRun = math.max(0,
             snap.epoch - (run.startedEpoch or snap.epoch)),
     }
+    if snap.deathEvent then
+        death.snapshot = snap.deathEvent.team
+        death.analysis = snap.deathEvent.analysis
+        death.deathOrder = snap.deathEvent.order
+    end
     run.deaths[#run.deaths + 1] = death
     local healerName = snap.healer and snap.healer.name
         or T("common.unknown")
-    ChatLine(string.format(T("messages.groupDeath"), #run.deaths,
+    local line = string.format(T("messages.groupDeath"), #run.deaths,
         run.instanceName or PlaceText(snap.place), healerName,
-        KillingBlowText(fatal)))
+        KillingBlowText(fatal))
+    local hint = AnalysisText(death.analysis)
+    if hint then line = line .. " | " .. hint end
+    ChatLine(line)
     if RefreshLogWindow then RefreshLogWindow() end
 end
 
@@ -1058,6 +1342,9 @@ local function CaptureDeath()
     if snap.inGroupInstance and snap.myRole == "HEALER"
         and not db.recordWhenHealer then
         return
+    end
+    if snap.inGroupInstance and currentRun then
+        snap.deathEvent = RecordPartyDeath("player")
     end
     -- Poll the recap: it can lag the death by a moment. A recap
     -- whose signature matches the last accepted one is stale.
@@ -1215,6 +1502,29 @@ local function DeathTagText(death)
     return "[" .. T("ui.unknownTag") .. "]"
 end
 
+local function RoleText(role)
+    if role == "TANK" then return T("ui.roleTank") end
+    if role == "HEALER" then return T("ui.roleHealer") end
+    if role == "DAMAGER" then return T("ui.roleDps") end
+    return T("ui.roleNone")
+end
+
+local function PctText(pct)
+    if pct then return pct .. "%" end
+    return T("common.unknown")
+end
+
+local function SnapshotLine(member)
+    return string.format(T("ui.snapshotLine"),
+        member.name or T("common.unknown"),
+        LevelClassText(member.level, member.class),
+        RoleText(member.role), PctText(member.hpPct),
+        PctText(member.manaPct),
+        member.alive == false and T("ui.dead")
+            or member.alive == true and T("ui.alive")
+            or T("common.unknown"))
+end
+
 local function RunRows()
     local rows, totalDeaths, cleanRuns = {}, 0, 0
     for i = #db.runs, 1, -1 do
@@ -1249,16 +1559,39 @@ local function RunRows()
                 .. " " .. DeathTagText(death)
             if death.healer then
                 line = line .. " | " .. T("ui.healer") .. ": "
-                    .. (death.healer.alive == false and "dead"
-                        or "alive")
+                    .. (death.healer.alive == false and T("ui.dead")
+                        or T("ui.alive"))
                 if death.healer.manaPct then
-                    line = line .. ", " .. death.healer.manaPct .. "% mana"
+                    line = line .. ", " .. death.healer.manaPct .. "%"
                 end
                 if death.healer.inRange == false then
-                    line = line .. ", out of range"
+                    line = line .. ", " .. T("ui.healerOutOfRange")
                 end
             end
             lines[#lines + 1] = line
+        end
+        local deathEvents = run.deathEvents or {}
+        if #deathEvents > 0 then
+            lines[#lines + 1] = T("ui.deathTimeline") .. ":"
+            for _, event in ipairs(deathEvents) do
+                local dead = event.dead or {}
+                local line = "#" .. (event.order or "?") .. " "
+                    .. FormatDate(event.epoch) .. " "
+                    .. (dead.name or T("common.unknown")) .. " ("
+                    .. RoleText(dead.role) .. ", "
+                    .. LevelClassText(dead.level, dead.class)
+                    .. (dead.race and (", " .. dead.race) or "")
+                    .. ") " .. (event.boss or T("common.trash"))
+                if event.wipe then
+                    line = line .. " [" .. T("ui.wipe") .. "]"
+                end
+                local hint = AnalysisText(event.analysis)
+                if hint then line = line .. " - " .. hint end
+                lines[#lines + 1] = line
+                for _, member in ipairs(event.team or {}) do
+                    lines[#lines + 1] = "  " .. SnapshotLine(member)
+                end
+            end
         end
         lines[#lines + 1] = T("ui.partyDeaths") .. ": "
             .. (run.partyDeaths or 0) .. " | " .. T("ui.healerDeaths")
@@ -1786,6 +2119,7 @@ local function BuildSettingsTab(_parent, helpers)
     Checkbox("enabled")
     Checkbox("pvpEnabled")
     Checkbox("groupEnabled")
+    Checkbox("partySnapshots")
     Checkbox("chatLine")
     Checkbox("toast")
     Checkbox("recordBattlegrounds")
@@ -1932,6 +2266,20 @@ local function PrintDebug()
             .. " overkill=" .. Describe(f.overkill)
             .. " ts=" .. Describe(f.timestamp))
     end
+    for _, token in ipairs(GroupTokens()) do
+        if token == "player" or not IsSelfToken(token) then
+            local info = UnitInfo(token)
+            Print("vitals " .. token .. " "
+                .. Describe(info and info.name)
+                .. ": hp=" .. Describe(Safe(UnitHealth, token))
+                .. " hpMax=" .. Describe(Safe(UnitHealthMax, token))
+                .. " mana=" .. Describe(Safe(UnitPower, token, 0))
+                .. " manaMax="
+                .. Describe(Safe(UnitPowerMax, token, 0))
+                .. " role=" .. Describe(info and info.role)
+                .. " race=" .. Describe(info and info.race))
+        end
+    end
     Print("records: pvp=" .. #db.pvp .. " runs=" .. #db.runs
         .. " marks=" .. (function()
             local n = 0
@@ -2068,6 +2416,7 @@ driver:RegisterEvent("PLAYER_TARGET_CHANGED")
 driver:RegisterEvent("PLAYER_FOCUS_CHANGED")
 driver:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 driver:RegisterEvent("UNIT_HEALTH")
+driver:RegisterEvent("UNIT_POWER_UPDATE")
 
 driver:SetScript("OnEvent", function(_, event, ...)
     local arg1, arg2 = ...
@@ -2104,7 +2453,9 @@ driver:SetScript("OnEvent", function(_, event, ...)
         CaptureDeath()
     elseif event == "ENCOUNTER_START" then
         currentBoss = SafeString(arg2)
+        encounterStartedEpoch = NowEpoch()
     elseif event == "ENCOUNTER_END" then
+        encounterStartedEpoch = nil
         if currentRun and SafeNumber(arg5) == 1 then
             currentRun.bossKills = (currentRun.bossKills or 0) + 1
         end
@@ -2117,11 +2468,15 @@ driver:SetScript("OnEvent", function(_, event, ...)
         CacheHostile("focus")
     elseif event == "UPDATE_MOUSEOVER_UNIT" then
         CacheHostile("mouseover")
-    elseif event == "UNIT_HEALTH" then
+    elseif event == "UNIT_HEALTH"
+        or event == "UNIT_POWER_UPDATE" then
         if type(arg1) == "string"
-            and (arg1:sub(1, 5) == "party"
+            and (arg1 == "player" or arg1:sub(1, 5) == "party"
                 or arg1:sub(1, 4) == "raid") then
-            CheckPartyDeaths()
+            UpdateVitalsCache(arg1)
+            if event == "UNIT_HEALTH" then
+                CheckPartyDeaths()
+            end
         end
     end
 end)

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 — 2026-12-24
+
+- **Party death snapshots:** when anyone dies in a dungeon/raid
+  run, the whole team is snapshotted (name, class, race, level,
+  role, alive, health %, mana %, in range) with boss/trash, death
+  order and wipe flag. Event-driven only — no polling, no
+  performance cost between deaths. Toggle in settings (on).
+- **Role analysis hints** per death: healer (dead / OOM / low
+  mana / out of range / possible heal miss), tank (died first /
+  spike / possible aggro loss / low HP), DPS (died first /
+  possible low DPS on long fights). Hints with reasons, never
+  certain blame; unknown fields stay unknown.
+- Group Runs detail shows the death timeline with party snapshot
+  lines; export includes snapshots and analysis; your own death
+  chat line carries the short analysis hint.
+- `/deathlog debug` now probes party health/mana readability.
+
 ## 0.1.0 — 2026-12-24
 
 - First release. New **module of Skye's WoW Assistant** (core addon

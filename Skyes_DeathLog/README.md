@@ -26,8 +26,11 @@ not the healer and die, the death is logged with time, boss or trash,
 what killed you, and the healer on duty (name/class/level, alive,
 mana, in range). Each death is tagged **countable** or **excused**
 (healer dead / OOM / out of range / one-shot / wipe already happening)
-so the evidence is separated from the verdict. Party deaths, healer
-deaths and boss kills are counted per run; if the healer changes
+so the evidence is separated from the verdict. **Anyone's** death
+in the run snapshots the whole team (class/race/level/role/health/
+mana) with healer/tank/DPS analysis hints — event-driven, no
+polling. Party deaths, healer deaths and boss kills are counted
+per run; if the healer changes
 mid-run, a new run segment starts.
 
 **Healer reputation.** Per healer: runs together, your deaths per
@@ -77,6 +80,7 @@ deathlog`). Enable/disable the whole module on the core's General tab.
 | Enabled | on | Master switch |
 | Log field PvP deaths | on | Open-world player kills |
 | Log group runs | on | 5-man/raid runs + your deaths |
+| Party death snapshots | on | Team snapshot + role analysis on any death |
 | Chat line on death / warning | on | Private, only you see it |
 | Heads-up toast | on | Warns when a flagged healer joins |
 | Record battleground/arena deaths | off | Field PvP only by default |

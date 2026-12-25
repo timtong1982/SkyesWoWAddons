@@ -40,10 +40,10 @@ local defaults = {
     partySnapshots = true,      -- snapshot team on any party death
     chatLine = true,            -- private chat line on death/warning
     toast = true,               -- heads-up toast for flagged healers
-    recordBattlegrounds = false, -- BG/arena PvP deaths (off = field)
+    recordBattlegrounds = false, -- BG/arena deaths, own tab (off)
     recordWhenHealer = false,   -- log runs where I am the healer
     ratingPrompt = true,        -- rate-the-healer prompt after a run
-    maxRecords = 500,           -- per ledger, oldest pruned
+    maxRecords = 500,           -- per tab, recent only (max 500)
     lastTab = "healers",
 }
 
@@ -469,11 +469,22 @@ local ShowRatingPrompt
 
 -- Retention ------------------------------------------------------------------
 
+-- LRU by recency: each tab ledger keeps only its most recent
+-- records (default/max 500); oldest are evicted first. Viewing a
+-- record does not refresh it.
+local MAX_RECORDS_CAP = 500
 local function Prune(list)
     local cap = db and db.maxRecords or defaults.maxRecords
+    cap = math.min(cap, MAX_RECORDS_CAP)
     while #list > cap do
         table.remove(list, 1)
     end
+end
+
+local function PruneAll()
+    Prune(db.pvp)
+    Prune(db.battlegrounds)
+    Prune(db.runs)
 end
 
 local function NextId()
@@ -1209,10 +1220,12 @@ local function RecordPvpDeath(snap, events)
         helpers = helpers,
         recap = recap,
     }
-    db.pvp[#db.pvp + 1] = record
-    Prune(db.pvp)
+    local ledger = (snap.context == "battleground"
+        or snap.context == "arena") and db.battlegrounds or db.pvp
+    ledger[#ledger + 1] = record
+    Prune(ledger)
     local times = 0
-    for _, r in ipairs(db.pvp) do
+    for _, r in ipairs(ledger) do
         if r.killer and r.killer.name == killer.name then
             times = times + 1
         end
@@ -1482,9 +1495,9 @@ local rowPool = {}
 local activeTab = "healers"
 local expandedRow = 1
 
-local function PvpRows()
+local function PvpRows(ledger, summaryKey, emptyKey)
     local rows, counts, topName, topCount = {}, {}, nil, 0
-    for _, r in ipairs(db.pvp) do
+    for _, r in ipairs(ledger) do
         local name = r.killer and r.killer.name
         if name then
             counts[name] = (counts[name] or 0) + 1
@@ -1493,8 +1506,8 @@ local function PvpRows()
             end
         end
     end
-    for i = #db.pvp, 1, -1 do
-        local r = db.pvp[i]
+    for i = #ledger, 1, -1 do
+        local r = ledger[i]
         local killer = r.killer or {}
         local times = counts[killer.name] or 1
         local meta = LevelClassText(killer.level, killer.class)
@@ -1552,9 +1565,18 @@ local function PvpRows()
             },
         }
     end
-    local summary = string.format(T("ui.summaryPvp"), #db.pvp,
+    local summary = string.format(T(summaryKey), #ledger,
         topName or T("common.none"), topCount)
-    return rows, summary, T("ui.emptyPvp")
+    return rows, summary, T(emptyKey)
+end
+
+local function FieldPvpRows()
+    return PvpRows(db.pvp, "ui.summaryPvp", "ui.emptyPvp")
+end
+
+local function BattlegroundRows()
+    return PvpRows(db.battlegrounds, "ui.summaryBattlegrounds",
+        "ui.emptyBattlegrounds")
 end
 
 local function DeathTagText(death)
@@ -2136,7 +2158,14 @@ local function HideVisual(row)
     end
 end
 
-local TAB_BUILDERS = { pvp = PvpRows, runs = RunRows, healers = HealerRows }
+local TAB_BUILDERS = {
+    pvp = FieldPvpRows, battlegrounds = BattlegroundRows,
+    runs = RunRows, healers = HealerRows,
+}
+local TAB_LABEL_KEYS = {
+    pvp = "ui.tabPvp", battlegrounds = "ui.tabBattlegrounds",
+    runs = "ui.tabRuns", healers = "ui.tabHealers",
+}
 
 local function DetailHeight(text, hasMarks)
     local lines = 1
@@ -2188,8 +2217,8 @@ end
 RefreshLogWindow = function()
     if not logFrame or not logFrame:IsShown() or not db then return end
     for tabId, button in pairs(logTabs) do
-        button.text:SetText(T(tabId == "pvp" and "ui.tabPvp"
-            or tabId == "runs" and "ui.tabRuns" or "ui.tabHealers"))
+        button.text:SetText(T(TAB_LABEL_KEYS[tabId]
+            or "ui.tabHealers"))
         if tabId == activeTab then
             button.bgTex:SetColorTexture(0.35, 0.26, 0.12, 1)
         else
@@ -2336,16 +2365,16 @@ local function OpenLogWindow(tab)
         local close = MakeButton(logFrame, 28, 28, BackToPanel)
         close:SetPoint("TOPRIGHT", logFrame, "TOPRIGHT", -10, -10)
         close.text:SetText("←")
-        local tabIds = { "pvp", "runs", "healers" }
+        local tabIds = { "pvp", "battlegrounds", "runs", "healers" }
         for i, tabId in ipairs(tabIds) do
-            local button = MakeButton(logFrame, 206, 30, function()
+            local button = MakeButton(logFrame, 153, 30, function()
                 activeTab = tabId
                 expandedRow = 1
                 db.lastTab = tabId
                 RefreshLogWindow()
             end)
             button:SetPoint("TOPLEFT", logFrame, "TOPLEFT",
-                14 + (i - 1) * 212, -52)
+                14 + (i - 1) * 159, -52)
             logTabs[tabId] = button
         end
         logSummary = MakeLabel(logFrame, 12, 0.8, 0.78, 0.74)
@@ -2536,14 +2565,14 @@ local function BuildSettingsTab(_parent, helpers)
     helpers.Slider({
         key = "settings.maxRecords.label",
         tooltipKey = "settings.maxRecords.tooltip",
-        min = 100, max = 2000, step = 50, format = "%d",
+        min = 100, max = 500, step = 50, format = "%d",
         get = function()
             return db and db.maxRecords or defaults.maxRecords
         end,
         set = function(value)
-            db.maxRecords = math.floor(value)
-            Prune(db.pvp)
-            Prune(db.runs)
+            db.maxRecords = math.min(math.floor(value),
+                MAX_RECORDS_CAP)
+            PruneAll()
         end,
     })
     helpers.Button({
@@ -2569,7 +2598,7 @@ local function BuildSettingsTab(_parent, helpers)
                 return
             end
             clearArmed = false
-            db.pvp, db.runs, db.marks = {}, {}, {}
+            db.pvp, db.battlegrounds, db.runs, db.marks = {}, {}, {}, {}
             currentRun = nil
             warnedHealers = {}
             Print(T("messages.cleared"))
@@ -2689,7 +2718,8 @@ local function PrintDebug()
                 .. " race=" .. Describe(info and info.race))
         end
     end
-    Print("records: pvp=" .. #db.pvp .. " runs=" .. #db.runs
+    Print("records: pvp=" .. #db.pvp .. " bg=" .. #db.battlegrounds
+        .. " runs=" .. #db.runs
         .. " marks=" .. (function()
             local n = 0
             for _ in pairs(db.marks) do n = n + 1 end
@@ -2711,7 +2741,7 @@ end
 local function PrintHelp()
     Print(T("commands.title"))
     print("  /deathlog                 - " .. T("commands.open"))
-    print("  /deathlog pvp|runs|healers - " .. T("commands.tabs"))
+    print("  /deathlog pvp|bg|runs|healers - " .. T("commands.tabs"))
     print("  /deathlog mark avoid|caution|good|clear [name]")
     print("                            - " .. T("commands.mark"))
     print("  /deathlog healer          - " .. T("commands.healer"))
@@ -2756,9 +2786,13 @@ SlashCmdList["DEATHLOG"] = function(msg)
     rest = rest or ""
     if cmd == "" then
         OpenLogWindow(db.lastTab)
-    elseif cmd == "pvp" or cmd == "runs" or cmd == "healers" then
+    elseif cmd == "pvp" or cmd == "runs" or cmd == "healers"
+        or cmd == "battlegrounds" then
         db.lastTab = cmd
         OpenLogWindow(cmd)
+    elseif cmd == "bg" or cmd == "arena" then
+        db.lastTab = "battlegrounds"
+        OpenLogWindow("battlegrounds")
     elseif cmd == "help" then
         PrintHelp()
     elseif cmd == "on" then
@@ -2835,9 +2869,23 @@ driver:SetScript("OnEvent", function(_, event, ...)
             if db[k] == nil then db[k] = v end
         end
         db.pvp = db.pvp or {}
+        db.battlegrounds = db.battlegrounds or {}
         db.runs = db.runs or {}
         db.marks = db.marks or {}
         db.nextId = db.nextId or 1
+        -- Migrate pre-split BG/arena records out of the field
+        -- ledger (idempotent: none remain after the first load).
+        for i = #db.pvp, 1, -1 do
+            local r = db.pvp[i]
+            if r.context == "battleground"
+                or r.context == "arena" then
+                table.remove(db.pvp, i)
+                table.insert(db.battlegrounds, 1, r)
+            end
+        end
+        db.maxRecords = math.max(100, math.min(
+            db.maxRecords or defaults.maxRecords, MAX_RECORDS_CAP))
+        PruneAll()
         activeTab = TAB_BUILDERS[db.lastTab] and db.lastTab or "healers"
     elseif not db then
         return

@@ -25,6 +25,13 @@
   footer sync button now reads "Sync + Reload UI (save)" so the
   reload is explicit.
 - `/deathlog debug` now probes party health/mana readability.
+- **BG/Arena tab:** battleground/arena deaths (still off by
+  default) now have their own tab and ledger, separate from field
+  PvP; existing BG/arena records migrate out of the field ledger
+  on first load. `/deathlog bg` (or `arena`) opens the tab.
+- **Per-tab retention:** each tab keeps only its most recent
+  records (default and maximum 500, oldest removed first);
+  existing settings above 500 are clamped.
 - **Export removed for privacy:** the copyable text export (footer
   button and `/deathlog export`) is gone. Records of other
   players stay local in SavedVariables only — no export, no

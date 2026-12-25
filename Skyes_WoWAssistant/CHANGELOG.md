@@ -7,6 +7,10 @@
   informational links; addons cannot open URLs). The links box
   also lists not-installed modules with download pointers when
   any are missing, replacing the old missing-modules-only button.
+- Links popup fix: solid bordered backdrop centered on the
+  settings window at a frame level above it (it previously
+  rendered behind the panel, showing only the link text), height
+  fitted to the number of lines.
 
 ## 1.3.0 — 2026-12-24
 

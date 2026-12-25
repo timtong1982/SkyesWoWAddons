@@ -425,9 +425,16 @@ local function ShowLinks()
     if not linksFrame then
         linksFrame = CreateFrame("Frame", "Skyes_WoWAssistantLinksFrame",
             UIParent)
-        linksFrame:SetSize(620, 300)
+        linksFrame:SetSize(600, 170)
         linksFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        -- Same strata as the settings window is not enough: a
+        -- fresh frame's level sits under the settings window's
+        -- children (scroll frame, tab contents), so its backdrop
+        -- and title rendered behind the panel and only the
+        -- EditBox text showed through. Pin a level well above
+        -- the settings window and everything inside it.
         linksFrame:SetFrameStrata("DIALOG")
+        linksFrame:SetFrameLevel(200)
         linksFrame:SetClampedToScreen(true)
         linksFrame:SetMovable(true)
         linksFrame:EnableMouse(true)
@@ -441,28 +448,52 @@ local function ShowLinks()
         if UISpecialFrames then
             UISpecialFrames[#UISpecialFrames + 1] = linksFrame:GetName()
         end
+        -- Solid backdrop + gold edge, same look as the settings
+        -- window, fully opaque so nothing shows through.
         local bg = linksFrame:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints(linksFrame)
-        bg:SetColorTexture(0.05, 0.045, 0.04, 0.97)
+        bg:SetColorTexture(0.07, 0.06, 0.05, 1)
+        local function edge(p1, p2, w, h)
+            local tex = linksFrame:CreateTexture(nil, "BORDER")
+            tex:SetPoint(p1, linksFrame, p1, 0, 0)
+            tex:SetPoint(p2, linksFrame, p2, 0, 0)
+            tex:SetSize(w, h)
+            tex:SetColorTexture(0.72, 0.53, 0.10, 0.9)
+        end
+        edge("TOPLEFT", "TOPRIGHT", 0, 1)
+        edge("BOTTOMLEFT", "BOTTOMRIGHT", 0, 1)
+        edge("TOPLEFT", "BOTTOMLEFT", 1, 0)
+        edge("TOPRIGHT", "BOTTOMRIGHT", 1, 0)
         linksFrame.title = linksFrame:CreateFontString(nil, "OVERLAY")
         linksFrame.title:SetPoint("TOPLEFT", linksFrame, "TOPLEFT",
-            14, -12)
+            16, -14)
+        linksFrame.title:SetWidth(568)
+        linksFrame.title:SetJustifyH("LEFT")
         SetFont(linksFrame.title, 15)
         linksFrame.title:SetTextColor(1, 0.82, 0.35)
+        -- Inset box behind the EditBox so the copyable text
+        -- reads as one block.
+        local editBg = linksFrame:CreateTexture(nil, "ARTWORK")
+        editBg:SetPoint("TOPLEFT", linksFrame, "TOPLEFT", 14, -42)
+        editBg:SetPoint("BOTTOMRIGHT", linksFrame, "BOTTOMRIGHT",
+            -14, 50)
+        editBg:SetColorTexture(0.12, 0.12, 0.12, 1)
         local edit = CreateFrame("EditBox", nil, linksFrame)
-        edit:SetPoint("TOPLEFT", linksFrame, "TOPLEFT", 14, -44)
+        edit:SetPoint("TOPLEFT", linksFrame, "TOPLEFT", 20, -48)
         edit:SetPoint("BOTTOMRIGHT", linksFrame, "BOTTOMRIGHT",
-            -14, 48)
+            -20, 56)
         edit:SetMultiLine(true)
         edit:SetAutoFocus(false)
+        edit:SetMaxLetters(0)
         SetFont(edit, 12)
         edit:SetTextColor(0.92, 0.9, 0.86)
+        edit:SetJustifyH("LEFT")
         edit:SetJustifyV("TOP")
         linksFrame.edit = edit
         local close = CreateFrame("Button", nil, linksFrame)
-        close:SetSize(90, 26)
+        close:SetSize(96, 28)
         close:SetPoint("BOTTOMRIGHT", linksFrame, "BOTTOMRIGHT",
-            -14, 12)
+            -16, 12)
         local closeBg = close:CreateTexture(nil, "BACKGROUND")
         closeBg:SetAllPoints(close)
         closeBg:SetColorTexture(0.2, 0.16, 0.1, 0.95)
@@ -497,7 +528,25 @@ local function ShowLinks()
     linksFrame.title:SetText(T("settings.linksTitle"))
     linksFrame.closeButton.text:SetText(T("settings.close"))
     linksFrame.edit:SetText(table.concat(lines, "\n"))
+    -- Height fits the content: title (42) + one 16px row per
+    -- line (long lines may wrap once, allow 2 rows for the two
+    -- URL lines) + Close row (50). 2 project lines = 156px;
+    -- all 4 modules missing (10 lines) = 284px.
+    local height = 42 + (#lines + 2) * 16 + 50
+    if height < 156 then height = 156 end
+    if height > 340 then height = 340 end
+    linksFrame:SetSize(600, height)
+    -- Always recenter on the settings window (it may have been
+    -- dragged, and this frame may have been dragged too).
+    linksFrame:ClearAllPoints()
+    if settingsFrame then
+        linksFrame:SetPoint("CENTER", settingsFrame, "CENTER", 0, 0)
+    else
+        linksFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+    linksFrame:SetFrameLevel(200)
     linksFrame:Show()
+    linksFrame:Raise()
     linksFrame.edit:SetFocus()
     linksFrame.edit:HighlightText()
 end

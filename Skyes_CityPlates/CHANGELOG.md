@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 — 2026-12-25
+
+- **Names only.** Testing showed overhead **names** (players,
+  pets, minions, NPCs) are the root cause of capital-city lag,
+  so City Plates now manages only the Blizzard "Names"
+  settings: friendly/enemy player, pet, minion, guardian and
+  totem names, NPC and non-combat creature names, guild and
+  PvP titles. Nameplate bars are left completely untouched.
+- Same save/set-off/restore-exact logic; manual changes in the
+  city still win. Interactive and special friendly NPC names
+  (vendors, quest givers, flight masters) and your own name stay
+  visible.
+- Upgrading from 0.1.x (which managed nameplate bars): any
+  saved plate originals are restored once on load/reconcile
+  (only where the CVar still holds the off value we set) and
+  dropped, so nobody's plates stay off.
+- Settings, status, chat and heads-up wording updated to
+  names-only (en/zhCN/zhTW): "Names OFF — capital city
+  (lag saver)".
+
 ## 0.1.1 — 2026-12-25
 
 - Published on CurseForge (project 1904210); TOC now carries

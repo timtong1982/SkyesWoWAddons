@@ -3,9 +3,10 @@
 -- this module keeps its SavedVariables, /cityplates and logic.
 --
 -- Why: in a capital city, especially near the auction house,
--- hundreds of nameplates (players, pets, minions, NPCs) can make
--- the game very laggy. Entering a capital city turns nameplates
--- off; leaving restores exactly what you had before.
+-- hundreds of overhead names (players, pets, minions, NPCs)
+-- are the root cause of the lag. Entering a capital city turns
+-- overhead names off; leaving restores exactly what you had
+-- before. Nameplate bars are left completely untouched.
 --
 -- How: event-driven only (zone-change events, no polling, no
 -- OnUpdate). A single Reconcile() runs on every transport-ish
@@ -18,15 +19,17 @@
 -- instance entry/exit and death release without special cases:
 -- whatever the transport, state reconciles to the CURRENT zone.
 -- On a taxi flight path decisions defer (flying over a city
--- must not turn plates off; leaving by taxi restores on
+-- must not turn names off; leaving by taxi restores on
 -- landing, not takeoff), rechecked on PLAYER_CONTROL_GAINED
 -- plus one one-shot timer. On entering a city the current
--- nameplate CVar
--- values are saved (persisted in SavedVariables, so a logout or
--- /reload inside the city still restores correctly later) and
--- set to 0. On leaving, a saved value is restored only where
--- the CVar still holds the 0 we set -- if you changed a nameplate
--- setting yourself while in the city, your change wins. Secure
+-- overhead-name CVar values are saved (persisted
+-- in SavedVariables, so a logout or /reload inside the city
+-- still restores correctly later) and set to 0. Interactive and
+-- special friendly NPC names (vendors, quest givers, flight
+-- masters) and your own name stay visible. On leaving, a saved
+-- value is restored only where the CVar still holds the 0 we
+-- set -- if you changed a setting yourself while in the city,
+-- your change wins. Secure
 -- CVars cannot change in combat, so apply/restore defer to
 -- PLAYER_REGEN_ENABLED when needed. CVars the client does not
 -- know (GetCVar returns nil; Forever may rename some) are
@@ -44,7 +47,7 @@ local defaults = {
     enabled = true,  -- master switch (default on)
     chatLine = true, -- private chat line on off/restore
     headsUp = true,  -- center-screen heads-up on off/restore
-    active = false,  -- plates currently forced off by us
+    active = false,  -- names currently forced off by us
     saved = {},      -- CVar name -> value before we turned it off
 }
 
@@ -82,22 +85,50 @@ for _, name in ipairs(
     CITY_NAMES[name] = true
 end
 
--- Nameplate CVars we turn off in a city, pets included. Any the
--- client does not know are skipped (GetCVar nil).
-local PLATE_CVARS = {
-    "nameplateShowAll",
-    "nameplateShowEnemies",
-    "nameplateShowFriends",
-    "nameplateShowEnemyMinions",
-    "nameplateShowEnemyPets",
-    "nameplateShowEnemyGuardians",
-    "nameplateShowEnemyTotems",
-    "nameplateShowEnemyMinus",
-    "nameplateShowFriendlyMinions",
-    "nameplateShowFriendlyPets",
-    "nameplateShowFriendlyGuardians",
-    "nameplateShowFriendlyTotems",
-    "nameplateShowFriendlyNPCs",
+-- CVars we turn off in a city: overhead name text only (the
+-- Blizzard "Names" settings), pets included. Nameplate-bar
+-- CVars are deliberately NOT managed and stay untouched.
+-- Any the client does not know are skipped (GetCVar nil).
+-- Also not managed, so they stay visible in a city:
+-- UnitNameInteractiveNPC and UnitNameFriendlySpecialNPCName
+-- (vendors/quest/flight NPCs remain findable) and UnitNameOwn.
+local MANAGED_CVARS = {
+    "UnitNameFriendlyPlayerName",
+    "UnitNameEnemyPlayerName",
+    "UnitNameFriendlyPetName",
+    "UnitNameEnemyPetName",
+    "UnitNameFriendlyMinionName",
+    "UnitNameEnemyMinionName",
+    "UnitNameFriendlyGuardianName",
+    "UnitNameEnemyGuardianName",
+    "UnitNameFriendlyTotemName",
+    "UnitNameEnemyTotemName",
+    "UnitNameNPC",
+    "UnitNameHostleNPC", -- Blizzard spelling, not "Hostile"
+    "UnitNameNonCombatCreatureName",
+    "UnitNamePlayerGuild",
+    "UnitNamePlayerPVPTitle",
+    "UnitNameGuildTitle",
+}
+
+-- Nameplate-bar CVars managed by 0.1.x / early 0.2.0 builds.
+-- No longer touched; only used to restore-and-drop any saved
+-- originals left over from those versions (see
+-- RestoreLegacyPlates), so nobody's plates stay off.
+local LEGACY_PLATE_CVARS = {
+    nameplateShowAll = true,
+    nameplateShowEnemies = true,
+    nameplateShowFriends = true,
+    nameplateShowEnemyMinions = true,
+    nameplateShowEnemyPets = true,
+    nameplateShowEnemyGuardians = true,
+    nameplateShowEnemyTotems = true,
+    nameplateShowEnemyMinus = true,
+    nameplateShowFriendlyMinions = true,
+    nameplateShowFriendlyPets = true,
+    nameplateShowFriendlyGuardians = true,
+    nameplateShowFriendlyTotems = true,
+    nameplateShowFriendlyNPCs = true,
 }
 
 -- Localization: bundled locales, language owned by the core.
@@ -129,7 +160,7 @@ end
 
 -- Center-screen heads-up toast (same approach as DeathLog's,
 -- self-contained here): dark translucent banner, module icon,
--- auto-hides after ~3s. Shown only from ApplyOff/RestorePlates
+-- auto-hides after ~3s. Shown only from ApplyOff/RestoreSettings
 -- after the state actually changed, so border flapping, taxi
 -- fly-overs and combat-deferred switches never flash it.
 local toastFrame, toastSeq = nil, 0
@@ -245,40 +276,79 @@ local function InCombat()
     return Safe(InCombatLockdown) == true
 end
 
-local function GetPlateCVar(name)
+local function GetManagedCVar(name)
     local value = Safe(GetCVar, name)
     if value == nil then return nil end
     return tostring(value)
 end
 
-local function SetPlateCVar(name, value)
+local function SetManagedCVar(name, value)
     if type(SetCVar) == "function" then
         pcall(SetCVar, name, value)
     end
 end
 
--- Turn plates off, saving current values first. If we are
--- already active (reload/login inside the city), the saved
--- originals are kept -- never overwritten with our own zeros.
-local function ApplyOff()
-    if not db or db.active then return end
+-- One-time cleanup for upgrades from builds that also managed
+-- nameplate bars: restore any saved plate originals (only
+-- where the CVar still holds the 0 we set; a manual change
+-- wins) and drop them from saved. Names stay as they are.
+-- Deferred out of combat like every other CVar switch.
+local function RestoreLegacyPlates()
+    if not db or not db.saved then return end
+    local found = false
+    for name in pairs(db.saved) do
+        if LEGACY_PLATE_CVARS[name] then found = true break end
+    end
+    if not found then return end
     if InCombat() then
-        pending = "apply"
+        if not pending then pending = "legacy" end
+        return
+    end
+    for name, value in pairs(db.saved) do
+        if LEGACY_PLATE_CVARS[name] then
+            if GetManagedCVar(name) == "0" then
+                SetManagedCVar(name, value)
+            end
+            db.saved[name] = nil
+        end
+    end
+end
+
+-- Turn names off, saving current values first. If
+-- we are already active (reload/login inside the city, or an
+-- upgrade that added CVars), saved originals are kept -- never
+-- overwritten with our own zeros -- and only newly managed
+-- CVars are saved and turned off, silently.
+local function ApplyOff()
+    if not db then return end
+    if InCombat() then
+        if not db.active then pending = "apply" end
         return
     end
     pending = nil
-    local saved = {}
-    for _, name in ipairs(PLATE_CVARS) do
-        local value = GetPlateCVar(name)
-        if value ~= nil then
-            saved[name] = value
-            SetPlateCVar(name, 0)
+    local wasActive = db.active
+    local saved = db.saved or {}
+    local changed = false
+    for _, name in ipairs(MANAGED_CVARS) do
+        if saved[name] == nil then
+            local value = GetManagedCVar(name)
+            if value ~= nil then
+                saved[name] = value
+                SetManagedCVar(name, 0)
+                changed = true
+            end
         end
     end
     db.saved = saved
     db.active = true
+    if wasActive then
+        if changed and Skyes_WoWAssistant then
+            Skyes_WoWAssistant:RefreshSettings()
+        end
+        return
+    end
     local zone = ZoneInfo()
-    ChatLine(string.format(T("messages.platesOff"),
+    ChatLine(string.format(T("messages.namesOff"),
         zone or T("common.unknown")))
     if zone then
         ShowHeadsUp(
@@ -294,7 +364,7 @@ end
 
 -- Restore saved values, but only where the CVar still holds the
 -- 0 we set: a manual change made in the city is respected.
-local function RestorePlates()
+local function RestoreSettings()
     if not db or not db.active then return end
     if InCombat() then
         pending = "restore"
@@ -302,13 +372,13 @@ local function RestorePlates()
     end
     pending = nil
     for name, value in pairs(db.saved or {}) do
-        if GetPlateCVar(name) == "0" then
-            SetPlateCVar(name, value)
+        if GetManagedCVar(name) == "0" then
+            SetManagedCVar(name, value)
         end
     end
     db.saved = {}
     db.active = false
-    ChatLine(T("messages.platesRestored"))
+    ChatLine(T("messages.namesRestored"))
     ShowHeadsUp(T("messages.headsUpOn"), true)
     if Skyes_WoWAssistant then
         Skyes_WoWAssistant:RefreshSettings()
@@ -332,8 +402,9 @@ end
 local Reconcile
 Reconcile = function()
     if not db then return end
+    RestoreLegacyPlates()
     if not Enabled() then
-        if db.active then RestorePlates() end
+        if db.active then RestoreSettings() end
         return
     end
     if OnTaxi() then
@@ -348,10 +419,10 @@ Reconcile = function()
     end
     local _, _, _, inCity = ZoneInfo()
     if inCity then
-        if not paused and not db.active then ApplyOff() end
+        if not paused then ApplyOff() end
     else
         paused = false
-        if db.active then RestorePlates() end
+        if db.active then RestoreSettings() end
     end
 end
 
@@ -419,7 +490,7 @@ local function BuildSettingsTab(_parent, helpers)
         onClick = function()
             if db.active then
                 paused = true
-                RestorePlates()
+                RestoreSettings()
             else
                 Print(StatusLine())
             end
@@ -469,10 +540,17 @@ local function PrintDebug()
         .. " subzone=" .. Describe(subzone)
         .. " mapID=" .. Describe(mapID)
         .. " inCity=" .. Describe(inCity))
-    for _, name in ipairs(PLATE_CVARS) do
-        Print(name .. ": current=" .. Describe(GetPlateCVar(name))
+    for _, name in ipairs(MANAGED_CVARS) do
+        Print(name .. ": current=" .. Describe(GetManagedCVar(name))
             .. " saved="
             .. Describe(db.saved and db.saved[name]))
+    end
+    for name, value in pairs(db.saved or {}) do
+        if LEGACY_PLATE_CVARS[name] then
+            Print(name .. ": LEGACY plate, current="
+                .. Describe(GetManagedCVar(name))
+                .. " saved=" .. Describe(value))
+        end
     end
 end
 
@@ -521,7 +599,7 @@ SlashCmdList["CITYPLATES"] = function(msg)
     elseif cmd == "restore" then
         if db.active then
             paused = true
-            RestorePlates()
+            RestoreSettings()
         else
             Print(StatusLine())
         end
@@ -575,7 +653,10 @@ driver:SetScript("OnEvent", function(_, event, arg1)
             Reconcile()
         elseif pending == "restore" then
             pending = nil
-            RestorePlates()
+            RestoreSettings()
+        elseif pending == "legacy" then
+            pending = nil
+            Reconcile()
         end
     else
         Reconcile()

@@ -61,7 +61,7 @@ client locale automatically.
 
 In the core settings window (`/skye cityplates` or `/cityplates`):
 an intro explaining why and how, enable toggle (on by default),
-private chat-line and heads-up message toggles, current zone/state
+show-hint-in-chat and heads-up message toggles, current zone/state
 line, and the restore-now button.
 
 ## Commands

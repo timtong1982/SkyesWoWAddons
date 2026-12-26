@@ -22,7 +22,7 @@
       "introTransport": "飛行、傳送門、召喚和船隻都會處理：落地後按目前區域切換，飛越主城上空不會誤關。",
       "enabled.label": "啟用",
       "enabled.tooltip": "進入主城關閉頭頂名字，離開後自動恢復；姓名板條不受影響。",
-      "chatLine.label": "私人聊天提示",
+      "chatLine.label": "在聊天框顯示提示",
       "chatLine.tooltip": "關閉或恢復名字時，在聊天框打印一條只有你能看到的提示。",
       "headsUp.label": "螢幕中央提示",
       "headsUp.tooltip": "進入主城關閉名字或離開恢復時，在螢幕中央顯示提示。",

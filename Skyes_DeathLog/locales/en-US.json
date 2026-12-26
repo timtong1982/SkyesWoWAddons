@@ -32,7 +32,7 @@
       "pvpEnabled.tooltip": "Record who killed you in open-world PvP, where and when.",
       "groupEnabled.label": "Log group runs",
       "groupEnabled.tooltip": "Record 5-man/raid runs and your deaths with the healer on duty.",
-      "chatLine.label": "Private chat line",
+      "chatLine.label": "Show hint in chat",
       "chatLine.tooltip": "Print a chat line only you can see on death and on a healer heads-up.",
       "toast.label": "Heads-up toast",
       "toast.tooltip": "Show a warning toast when a marked/caution healer joins your group.",

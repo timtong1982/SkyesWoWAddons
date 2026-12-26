@@ -23,7 +23,7 @@
       "introTransport": "Flights, portals, summons and boats are handled: state follows your current zone after landing, and flying over a city changes nothing.",
       "enabled.label": "Enabled",
       "enabled.tooltip": "Turn overhead names off in capital cities and restore them when you leave. Nameplate bars are untouched.",
-      "chatLine.label": "Private chat line",
+      "chatLine.label": "Show hint in chat",
       "chatLine.tooltip": "Print a chat line only you can see when names turn off or are restored.",
       "headsUp.label": "Heads-up message",
       "headsUp.tooltip": "Show a center-screen message when names turn off in a city or are restored when you leave.",

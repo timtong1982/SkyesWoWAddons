@@ -32,6 +32,7 @@ ns.Locales["enUS"] = {
     ["settings.headsUp.tooltip"] = "Show a center-screen message when names turn off in a city or are restored when you leave.",
     ["settings.introManual"] = "Changed a name setting yourself in the city? Your change wins and is not overwritten. Changes wait until combat ends.",
     ["settings.introRestore"] = "Your original settings are saved first, so logout or /reload inside a city still restores correctly when you leave.",
+    ["settings.introTip"] = "Tip: keep names ON in game settings for the field; this addon turns them off in capital cities and back on when you leave.",
     ["settings.introTitle"] = "Why names off in cities?",
     ["settings.introTransport"] = "Flights, portals, summons and boats are handled: state follows your current zone after landing, and flying over a city changes nothing.",
     ["settings.introWhat"] = "Entering a capital city (Stormwind, Orgrimmar, Thunder Bluff, ...) turns overhead names off, pets included. Nameplate bars are left untouched. Vendors, quest and flight NPC names stay visible. Leaving restores your previous settings.",

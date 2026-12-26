@@ -14,6 +14,12 @@ required. English, Simplified Chinese (zhCN) and Traditional Chinese
 (zhTW, Taiwan) are bundled; the shared core language follows your
 client locale automatically.
 
+> **Tip:** keep overhead names **shown** in the game settings while
+> you are out in the field — names on makes for a better gaming
+> experience. With this addon enabled, names turn off automatically
+> in capital cities (no lag), and come back on by themselves when
+> you return to the field.
+
 ## How it works
 
 - **Capital cities:** Stormwind, Orgrimmar, Ironforge, Thunder Bluff,

@@ -19,6 +19,9 @@
 - Settings, status, chat and heads-up wording updated to
   names-only (en/zhCN/zhTW): "Names OFF — capital city
   (lag saver)".
+- Tip added to README and settings intro: keep names shown in
+  game settings for the field; the addon turns them off in
+  capital cities and back on when you leave.
 
 ## 0.1.1 — 2026-12-25
 

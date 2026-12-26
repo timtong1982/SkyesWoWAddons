@@ -32,6 +32,7 @@ ns.Locales["zhCN"] = {
     ["settings.headsUp.tooltip"] = "进入主城关闭名字或离开恢复时，在屏幕中央显示提示。",
     ["settings.introManual"] = "你在主城里手动改了名字设置？以你的修改为准，不会被覆盖。战斗中会等脱战后再切换。",
     ["settings.introRestore"] = "关闭前会先保存你原来的设置，所以在主城里登出或 /reload，离开后仍能正确恢复。",
+    ["settings.introTip"] = "提示：游戏设置里保持名字开启，野外体验更好；本插件会在主城自动关闭、离开后自动恢复。",
     ["settings.introTitle"] = "为什么在主城关闭头顶名字？",
     ["settings.introTransport"] = "飞行、传送门、召唤和船只都会处理：落地后按当前区域切换，飞越主城上空不会误关。",
     ["settings.introWhat"] = "进入主城（暴风城、奥格瑞玛、雷霆崖等）时自动关闭头顶名字，包括宠物；姓名板条本身不受影响。商人、任务和飞行NPC的名字保持可见。离开后恢复你之前的设置。",

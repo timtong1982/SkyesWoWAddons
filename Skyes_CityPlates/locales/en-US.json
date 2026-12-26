@@ -17,6 +17,7 @@
       "introTitle": "Why names off in cities?",
       "introWhy": "In a capital city, especially near the auction house, hundreds of overhead names (players, pets, NPCs) are the root cause of the lag.",
       "introWhat": "Entering a capital city (Stormwind, Orgrimmar, Thunder Bluff, ...) turns overhead names off, pets included. Nameplate bars are left untouched. Vendors, quest and flight NPC names stay visible. Leaving restores your previous settings.",
+      "introTip": "Tip: keep names ON in game settings for the field; this addon turns them off in capital cities and back on when you leave.",
       "introRestore": "Your original settings are saved first, so logout or /reload inside a city still restores correctly when you leave.",
       "introManual": "Changed a name setting yourself in the city? Your change wins and is not overwritten. Changes wait until combat ends.",
       "introTransport": "Flights, portals, summons and boats are handled: state follows your current zone after landing, and flying over a city changes nothing.",

@@ -459,7 +459,7 @@ local function BuildSettingsTab(_parent, helpers)
     -- from the gold intro paragraphs below.
     helpers.Note({
         textFn = function()
-            return "|cff7dff6a» " .. T("settings.introTip") .. "|r"
+            return "|cff7dff6a>> " .. T("settings.introTip") .. "|r"
         end,
     })
     helpers.Note({ key = "settings.introWhy" })

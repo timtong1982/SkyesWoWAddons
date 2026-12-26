@@ -31,7 +31,7 @@
       "pvpEnabled.tooltip": "记录谁在野外 PvP 杀了你、在哪里、什么时候。",
       "groupEnabled.label": "记录组队副本",
       "groupEnabled.tooltip": "记录五人/团队副本和你的死亡，以及当时的治疗。",
-      "chatLine.label": "私人聊天提示",
+      "chatLine.label": "在聊天框显示提示",
       "chatLine.tooltip": "死亡和治疗提醒时在聊天框打印只有你能看到的一行。",
       "toast.label": "提醒弹窗",
       "toast.tooltip": "被标记/谨慎的治疗加入队伍时显示警告弹窗。",

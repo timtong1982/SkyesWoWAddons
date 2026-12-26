@@ -455,9 +455,15 @@ end
 
 local function BuildSettingsTab(_parent, helpers)
     helpers.Header({ key = "settings.introTitle" })
+    -- Tip first and bright green with a marker so it stands out
+    -- from the gold intro paragraphs below.
+    helpers.Note({
+        textFn = function()
+            return "|cff7dff6a» " .. T("settings.introTip") .. "|r"
+        end,
+    })
     helpers.Note({ key = "settings.introWhy" })
     helpers.Note({ key = "settings.introWhat" })
-    helpers.Note({ key = "settings.introTip" })
     helpers.Note({ key = "settings.introRestore" })
     helpers.Note({ key = "settings.introManual" })
     helpers.Note({ key = "settings.introTransport" })

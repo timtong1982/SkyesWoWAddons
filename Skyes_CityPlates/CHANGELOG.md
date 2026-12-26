@@ -21,7 +21,9 @@
   (lag saver)".
 - Tip added to README and settings intro: keep names shown in
   game settings for the field; the addon turns them off in
-  capital cities and back on when you leave.
+  capital cities and back on when you leave. In settings the tip
+  sits right under the intro title, bright green with a »
+  marker so it stands out from the intro paragraphs.
 
 ## 0.1.1 — 2026-12-25
 
